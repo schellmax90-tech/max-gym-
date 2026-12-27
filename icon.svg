@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#101214"/>
+<path d="M92 150h52v212H92zm276 0h52v212h-52zM144 218h224v76H144z" fill="#b6f36b"/>
+<path d="M222 150h68v212h-68z" fill="#f4f7f8"/>
+<text x="256" y="438" font-family="Arial,sans-serif" font-size="46" font-weight="900" text-anchor="middle" fill="#f4f7f8">MAX</text>
+</svg>

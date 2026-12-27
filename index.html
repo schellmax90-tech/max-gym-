@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101214">
+  <meta name="description" content="Dein persönlicher Trainingsplan. YOU VS. YOU.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Max GYM</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0d0f;--panel:#14181b;--panel2:#1b2024;--line:#293137;--muted:#9aa5ac;--text:#f4f7f8;--accent:#b6f36b;--accent2:#d5ff9b;--danger:#ff8c8c}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -20%,#25302a 0%,var(--bg) 55%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button{font:inherit;color:inherit} .app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+    header{padding:24px 2px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-size:27px;font-weight:900;letter-spacing:-1.3px}.brand span{color:var(--accent)}
+    .tag{font-size:10px;letter-spacing:2.2px;color:var(--muted);font-weight:800;margin-top:1px}
+    .avatar{width:42px;height:42px;border-radius:14px;background:var(--accent);color:#10150c;display:grid;place-items:center;font-weight:950}
+    .hero{border:1px solid #39433b;border-radius:24px;padding:22px;background:linear-gradient(135deg,#1d2820,#151a18 70%);position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #53644755;border-radius:50%;right:-65px;top:-75px;box-shadow:0 0 0 22px #53644712,0 0 0 44px #5364470c}
+    .eyebrow{color:var(--accent);font-size:11px;font-weight:900;letter-spacing:2px}
+    h1{font-size:clamp(29px,8vw,42px);line-height:1.04;letter-spacing:-1.8px;margin:9px 0 8px;max-width:420px}
+    .hero p{color:#bac5bd;margin:0;max-width:400px;font-size:14px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+    .stat{background:#0d120f88;border:1px solid #ffffff13;border-radius:15px;padding:12px}
+    .stat strong{font-size:23px;display:block}.stat small{color:#aab5ac;font-size:11px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;margin:25px 2px 11px}
+    .section-head h2{font-size:17px;margin:0;letter-spacing:-.3px}.section-head small{color:var(--muted);font-size:11px}
+    .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .day{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:10px 2px 9px;text-align:center;min-width:0;cursor:pointer}
+    .day.active{border-color:var(--accent);background:#202a1d;box-shadow:inset 0 0 0 1px #b6f36b30}
+    .day .letter{display:block;color:var(--muted);font-size:10px;font-weight:800}.day .date{display:block;font-weight:850;font-size:14px;margin:4px 0}
+    .dot{display:block;width:5px;height:5px;border-radius:50%;background:#566168;margin:0 auto}.day.done .dot{background:var(--accent)}
+    .progress-card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:16px;margin-top:12px}
+    .progress-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:750}.progress-row span:last-child{color:var(--accent)}
+    .track{height:8px;background:#293137;border-radius:99px;overflow:hidden;margin-top:11px}.fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}
+    .day-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.day-title h2{font-size:22px;letter-spacing:-.7px;margin:0}.day-title p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .pill{white-space:nowrap;background:#27331f;color:var(--accent2);padding:6px 9px;border-radius:99px;font-size:10px;font-weight:850}
+    .exercise-list{display:grid;gap:8px;margin-top:17px}
+    .exercise{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid #2a3237;border-radius:14px;padding:12px;cursor:pointer}
+    .exercise input{appearance:none;width:21px;height:21px;flex:none;border:1.5px solid #66727a;border-radius:7px;margin:0;display:grid;place-items:center}
+    .exercise input:checked{background:var(--accent);border-color:var(--accent)}
+    .exercise input:checked:after{content:"✓";font-weight:950;color:#10150c;font-size:14px}
+    .exercise .name{font-size:13px;font-weight:750}.exercise .detail{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+    .exercise.completed .name{text-decoration:line-through;color:#89948e}
+    .note{font-size:12px;color:var(--muted);line-height:1.55;margin:13px 2px 0}
+    .habits{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .habit{background:var(--panel2);border:1px solid #2a3237;border-radius:13px;padding:12px;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700}
+    .habit input{accent-color:var(--accent);width:17px;height:17px}
+    .footer{text-align:center;color:#667078;font-size:10px;letter-spacing:1.8px;font-weight:800;padding:25px 0 8px}
+    .reset{border:0;background:none;color:var(--muted);font-size:11px;text-decoration:underline;padding:8px 0;cursor:pointer}
+    @media(min-width:600px){.app{padding-left:24px;padding-right:24px}.hero{padding:28px}.week{gap:9px}.day{padding:12px 4px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><div class="brand">MAX <span>GYM</span></div><div class="tag">YOU VS. YOU</div></div>
+    <div class="avatar">M</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">DEIN WEG. DEIN TEMPO.</div>
+    <h1>Jeden Tag ein kleines Stück stärker.</h1>
+    <p>Kein Vergleich mit anderen. Bleib dran, achte auf saubere Technik und feiere deinen eigenen Fortschritt.</p>
+    <div class="stats">
+      <div class="stat"><strong id="weekPercent">0%</strong><small>WOCHENFORTSCHRITT</small></div>
+      <div class="stat"><strong id="doneCount">0 / 7</strong><small>TRAININGSTAGE ERLEDIGT</small></div>
+    </div>
+  </section>
+
+  <div class="section-head"><h2>Deine Woche</h2><small>Tippe auf einen Tag</small></div>
+  <nav class="week" id="weekNav" aria-label="Wochentage"></nav>
+
+  <div class="progress-card">
+    <div class="progress-row"><span>Wöchentlicher Fortschritt</span><span id="progressLabel">0%</span></div>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+  </div>
+
+  <section class="panel">
+    <div class="day-title">
+      <div><h2 id="selectedTitle">Montag · Gym A</h2><p id="selectedSubtitle">Krafttraining · Ganzkörper</p></div>
+      <span class="pill" id="dayPill">GYM</span>
+    </div>
+    <div class="exercise-list" id="exerciseList"></div>
+    <p class="note" id="dayNote"></p>
+  </section>
+
+  <div class="section-head"><h2>Deine täglichen Basics</h2><small>Jeden Tag zählt</small></div>
+  <section class="panel">
+    <div class="habits" id="habitList"></div>
+  </section>
+
+  <div style="display:flex;justify-content:flex-end"><button class="reset" id="resetBtn">Fortschritt zurücksetzen</button></div>
+  <div class="footer">MAX GYM · YOU VS. YOU</div>
+</div>
+<script>
+const days = [
+ {name:"Montag",short:"MO",title:"Gym A",type:"GYM",subtitle:"Krafttraining · Ganzkörper",note:"Starte mit 5 Minuten Fahrrad und etwas Mobilität. Trainiere kontrolliert und lass 2–3 Wiederholungen im Tank.",items:[["Fahrrad + Mobilität","5 Minuten Aufwärmen"],["Beinpresse","2 × 10–12 Wiederholungen"],["Brustpresse","2 × 10–12 Wiederholungen"],["Latzug","2 × 10–12 Wiederholungen"],["Beinbeuger","2 × 12–15 Wiederholungen"],["Wadenheben","2 × 12–15 Wiederholungen"],["Tibialis Raises","1–2 × 12–15 Wiederholungen"],["Dead Bug","2 × 8 je Seite"],["Unterarmstütz auf Knien","2 × 15–25 Sekunden"]]},
+ {name:"Dienstag",short:"DI",title:"Spaziergang + Mobility",type:"AKTIV",subtitle:"Leichte Bewegung · Erholung",note:"Locker bleiben. Es geht nicht um Tempo oder Leistung.",items:[["Spaziergang","15–30 Minuten, entspannt"],["Mobilität","5–10 Minuten, schmerzfrei"]]},
+ {name:"Mittwoch",short:"MI",title:"Lauftraining A",type:"LAUFEN",subtitle:"Laufen lernen · Intervall",note:"5 Minuten zügig gehen zum Aufwärmen. Danach 7–8 Runden: 1 Minute sehr locker joggen + 1:30 Minuten gehen. Zum Schluss 5 Minuten locker gehen. Du solltest noch sprechen können.",items:[["Aufwärmen","5 Minuten zügig gehen"],["Intervall 1–8","1 Min. locker joggen / 1:30 Min. gehen"],["Abkühlen","5 Minuten locker gehen"]]},
+ {name:"Donnerstag",short:"DO",title:"Regeneration",type:"PAUSE",subtitle:"Erholen und neue Energie sammeln",note:"Heute ist bewusst kein hartes Training geplant. Optional ein kurzer, lockerer Spaziergang.",items:[["Erholung","Kein intensives Training"],["Optionaler Spaziergang","10–20 Minuten locker"]]},
+ {name:"Freitag",short:"FR",title:"Gym B",type:"GYM",subtitle:"Krafttraining · Ganzkörper",note:"Saubere Technik ist wichtiger als Gewicht. Bei Step-ups niedrig anfangen und stabil bewegen.",items:[["Aufwärmen","5 Minuten locker + Mobilität"],["Goblet Squat / Kniebeuge","2 × 10 Wiederholungen"],["Sitzendes Rudern","2 × 10–12 Wiederholungen"],["Schulterpresse","2 × 10–12 Wiederholungen"],["Glute Bridge","2 × 12 Wiederholungen"],["Step-ups","1–2 × 8 je Bein"],["Bird Dog","2 × 8 je Seite"],["Seitstütz auf Knien","2 × 15–20 Sek. je Seite"],["Einbeinstand","2 × 20 Sek. je Bein"]]},
+ {name:"Samstag",short:"SA",title:"Spaziergang + Mobility",type:"AKTIV",subtitle:"Leichte Bewegung · Erholung",note:"Entspannt bewegen und die Woche nicht mit zusätzlichem Druck belasten.",items:[["Spaziergang","15–30 Minuten"],["Mobilität","5–10 Minuten"]]},
+ {name:"Sonntag",short:"SO",title:"Lauftraining B",type:"LAUFEN",subtitle:"Laufen lernen · Intervall",note:"Wie Mittwoch: 5 Minuten gehen, 7–8 Runden aus 1 Minute locker joggen und 1:30 Minuten gehen, danach 5 Minuten abkühlen. Nur steigern, wenn es sich locker und schmerzfrei anfühlt.",items:[["Aufwärmen","5 Minuten zügig gehen"],["Intervall 1–8","1 Min. locker joggen / 1:30 Min. gehen"],["Abkühlen","5 Minuten locker gehen"]]}
+];
+const habits=["Zähne morgens putzen","Zähne abends putzen","Zwischenräume reinigen","Genug Wasser trinken","Auf Schlaf achten","Bei Bedarf duschen"];
+const key="maxgym_v1";
+let state={checks:{},habits:{}};
+try{state=JSON.parse(localStorage.getItem(key))||state}catch(e){}
+let selected=0;
+function save(){localStorage.setItem(key,JSON.stringify(state));renderStats();renderNav()}
+function checked(id){return !!state.checks[id]}
+function renderStats(){
+ const total=days.reduce((n,d,i)=>n+d.items.length,0);
+ const done=Object.values(state.checks).filter(Boolean).length;
+ const pct=total?Math.round(done/total*100):0;
+ const completedDays=days.filter((d,i)=>d.items.every((_,j)=>checked(i+"-"+j))).length;
+ document.getElementById("weekPercent").textContent=pct+"%";
+ document.getElementById("doneCount").textContent=completedDays+" / 7";
+ document.getElementById("progressLabel").textContent=pct+"%";
+ document.getElementById("progressFill").style.width=pct+"%";
+}
+function renderNav(){
+ const nav=document.getElementById("weekNav");nav.innerHTML="";
+ days.forEach((d,i)=>{
+  const b=document.createElement("button");b.className="day"+(i===selected?" active":"")+(d.items.every((_,j)=>checked(i+"-"+j))?" done":"");
+  b.innerHTML=`<span class="letter">${d.short}</span><span class="date">${i+1}</span><span class="dot"></span>`;
+  b.addEventListener("click",()=>{selected=i;render()});nav.appendChild(b);
+ });
+}
+function renderDay(){
+ const d=days[selected];
+ document.getElementById("selectedTitle").textContent=d.name+" · "+d.title;
+ document.getElementById("selectedSubtitle").textContent=d.subtitle;
+ document.getElementById("dayPill").textContent=d.type;
+ document.getElementById("dayNote").textContent=d.note;
+ const list=document.getElementById("exerciseList");list.innerHTML="";
+ d.items.forEach((it,j)=>{
+  const id=selected+"-"+j, label=document.createElement("label");label.className="exercise"+(checked(id)?" completed":"");
+  const input=document.createElement("input");input.type="checkbox";input.checked=checked(id);input.addEventListener("change",()=>{state.checks[id]=input.checked;save();renderDay()});
+  const txt=document.createElement("span");txt.innerHTML=`<span class="name"></span><span class="detail"></span>`;txt.querySelector(".name").textContent=it[0];txt.querySelector(".detail").textContent=it[1];
+  label.append(input,txt);list.appendChild(label);
+ });
+}
+function renderHabits(){
+ const box=document.getElementById("habitList");box.innerHTML="";
+ habits.forEach((h,i)=>{
+  const label=document.createElement("label");label.className="habit";
+  const input=document.createElement("input");input.type="checkbox";input.checked=!!state.habits[i];input.addEventListener("change",()=>{state.habits[i]=input.checked;localStorage.setItem(key,JSON.stringify(state))});
+  label.append(input,document.createTextNode(h));box.appendChild(label);
+ });
+}
+function render(){renderNav();renderDay();renderHabits();renderStats()}
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ if(confirm("Wirklich alle gespeicherten Häkchen zurücksetzen?")){state={checks:{},habits:{}};save();render()}
+});
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+</script>
+</body>
+</html>
