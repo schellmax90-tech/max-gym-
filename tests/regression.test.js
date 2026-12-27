@@ -56,7 +56,7 @@ test("Optionale Übungen zählen weder zum Fortschritt noch als Voraussetzung f�
 
 test("Fortschritt kann durch veraltete Schlüssel nicht über 100 Prozent steigen", () => {
   const stats = logic.calculateProgress(
-    { 0: { items: [["A", ""], ["B", ""]] } },
+    [{ items: [["A", ""], ["B", ""]] }],
     { "0-0": true, "0-1": true, "8-99": true, "alt": true }
   );
   assert.equal(stats.percent, 100);
