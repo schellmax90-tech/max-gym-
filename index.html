@@ -95,38 +95,68 @@
   <div style="display:flex;justify-content:flex-end"><button class="reset" id="resetBtn">Fortschritt zurücksetzen</button></div>
   <div class="footer">MAX GYM · YOU VS. YOU</div>
 </div>
+<script src="app-logic.js"></script>
 <script>
 const days = [
  {name:"Montag",short:"MO",title:"Gym A",type:"GYM",subtitle:"Krafttraining · Ganzkörper",note:"Starte mit 5 Minuten Fahrrad und etwas Mobilität. Trainiere kontrolliert und lass 2–3 Wiederholungen im Tank.",items:[["Fahrrad + Mobilität","5 Minuten Aufwärmen"],["Beinpresse","2 × 10–12 Wiederholungen"],["Brustpresse","2 × 10–12 Wiederholungen"],["Latzug","2 × 10–12 Wiederholungen"],["Beinbeuger","2 × 12–15 Wiederholungen"],["Wadenheben","2 × 12–15 Wiederholungen"],["Tibialis Raises","1–2 × 12–15 Wiederholungen"],["Dead Bug","2 × 8 je Seite"],["Unterarmstütz auf Knien","2 × 15–25 Sekunden"]]},
  {name:"Dienstag",short:"DI",title:"Spaziergang + Mobility",type:"AKTIV",subtitle:"Leichte Bewegung · Erholung",note:"Locker bleiben. Es geht nicht um Tempo oder Leistung.",items:[["Spaziergang","15–30 Minuten, entspannt"],["Mobilität","5–10 Minuten, schmerzfrei"]]},
  {name:"Mittwoch",short:"MI",title:"Lauftraining A",type:"LAUFEN",subtitle:"Laufen lernen · Intervall",note:"5 Minuten zügig gehen zum Aufwärmen. Danach 7–8 Runden: 1 Minute sehr locker joggen + 1:30 Minuten gehen. Zum Schluss 5 Minuten locker gehen. Du solltest noch sprechen können.",items:[["Aufwärmen","5 Minuten zügig gehen"],["Intervall 1–8","1 Min. locker joggen / 1:30 Min. gehen"],["Abkühlen","5 Minuten locker gehen"]]},
- {name:"Donnerstag",short:"DO",title:"Regeneration",type:"PAUSE",subtitle:"Erholen und neue Energie sammeln",note:"Heute ist bewusst kein hartes Training geplant. Optional ein kurzer, lockerer Spaziergang.",items:[["Erholung","Kein intensives Training"],["Optionaler Spaziergang","10–20 Minuten locker"]]},
+ {name:"Donnerstag",short:"DO",title:"Regeneration",type:"PAUSE",subtitle:"Erholen und neue Energie sammeln",note:"Heute ist bewusst kein hartes Training geplant. Optional ein kurzer, lockerer Spaziergang.",items:[["Erholung","Kein intensives Training"],["Optionaler Spaziergang","10–20 Minuten locker",true]]},
  {name:"Freitag",short:"FR",title:"Gym B",type:"GYM",subtitle:"Krafttraining · Ganzkörper",note:"Saubere Technik ist wichtiger als Gewicht. Bei Step-ups niedrig anfangen und stabil bewegen.",items:[["Aufwärmen","5 Minuten locker + Mobilität"],["Goblet Squat / Kniebeuge","2 × 10 Wiederholungen"],["Sitzendes Rudern","2 × 10–12 Wiederholungen"],["Schulterpresse","2 × 10–12 Wiederholungen"],["Glute Bridge","2 × 12 Wiederholungen"],["Step-ups","1–2 × 8 je Bein"],["Bird Dog","2 × 8 je Seite"],["Seitstütz auf Knien","2 × 15–20 Sek. je Seite"],["Einbeinstand","2 × 20 Sek. je Bein"]]},
  {name:"Samstag",short:"SA",title:"Spaziergang + Mobility",type:"AKTIV",subtitle:"Leichte Bewegung · Erholung",note:"Entspannt bewegen und die Woche nicht mit zusätzlichem Druck belasten.",items:[["Spaziergang","15–30 Minuten"],["Mobilität","5–10 Minuten"]]},
  {name:"Sonntag",short:"SO",title:"Lauftraining B",type:"LAUFEN",subtitle:"Laufen lernen · Intervall",note:"Wie Mittwoch: 5 Minuten gehen, 7–8 Runden aus 1 Minute locker joggen und 1:30 Minuten gehen, danach 5 Minuten abkühlen. Nur steigern, wenn es sich locker und schmerzfrei anfühlt.",items:[["Aufwärmen","5 Minuten zügig gehen"],["Intervall 1–8","1 Min. locker joggen / 1:30 Min. gehen"],["Abkühlen","5 Minuten locker gehen"]]}
 ];
 const habits=["Zähne morgens putzen","Zähne abends putzen","Zwischenräume reinigen","Genug Wasser trinken","Auf Schlaf achten","Bei Bedarf duschen"];
-const key="maxgym_v1";
-let state={checks:{},habits:{}};
-try{state=JSON.parse(localStorage.getItem(key))||state}catch(e){}
+const STORAGE_KEY="maxgym_v2";
+const LEGACY_KEY="maxgym_v1";
+function loadState(){
+ try{
+  const current=localStorage.getItem(STORAGE_KEY);
+  if(current)return MaxGymLogic.normalizeState(JSON.parse(current),new Date());
+  const legacy=localStorage.getItem(LEGACY_KEY);
+  return MaxGymLogic.normalizeState(legacy?JSON.parse(legacy):null,new Date());
+ }catch(e){return MaxGymLogic.createInitialState()}
+}
+let state=loadState();
 let selected=0;
-function save(){localStorage.setItem(key,JSON.stringify(state));renderStats();renderNav()}
-function checked(id){return !!state.checks[id]}
+let activeDateKey=MaxGymLogic.dateKey(new Date());
+let activeWeekKey=MaxGymLogic.weekKey(new Date());
+function syncPeriod(){
+ const now=new Date(),dateKey=MaxGymLogic.dateKey(now),weekKey=MaxGymLogic.weekKey(now);
+ if(dateKey!==activeDateKey||weekKey!==activeWeekKey){
+  activeDateKey=dateKey;activeWeekKey=weekKey;render();
+ }
+}
+function save(){
+ MaxGymLogic.pruneHistory(state,new Date());
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+ renderStats();renderNav();
+}
+function checked(id){
+ return MaxGymLogic.getChecksForWeek(state,new Date())[id]===true;
+}
 function renderStats(){
- const total=days.reduce((n,d,i)=>n+d.items.length,0);
- const done=Object.values(state.checks).filter(Boolean).length;
- const pct=total?Math.round(done/total*100):0;
- const completedDays=days.filter((d,i)=>d.items.every((_,j)=>checked(i+"-"+j))).length;
- document.getElementById("weekPercent").textContent=pct+"%";
- document.getElementById("doneCount").textContent=completedDays+" / 7";
- document.getElementById("progressLabel").textContent=pct+"%";
- document.getElementById("progressFill").style.width=pct+"%";
+ const checks=MaxGymLogic.getChecksForWeek(state,new Date());
+ const stats=MaxGymLogic.calculateProgress(days,checks);
+ document.getElementById("weekPercent").textContent=stats.percent+"%";
+ document.getElementById("doneCount").textContent=stats.completedDays+" / 7";
+ document.getElementById("progressLabel").textContent=stats.percent+"%";
+ document.getElementById("progressFill").style.width=stats.percent+"%";
 }
 function renderNav(){
  const nav=document.getElementById("weekNav");nav.innerHTML="";
+ const now=new Date();
  days.forEach((d,i)=>{
-  const b=document.createElement("button");b.className="day"+(i===selected?" active":"")+(d.items.every((_,j)=>checked(i+"-"+j))?" done":"");
-  b.innerHTML=`<span class="letter">${d.short}</span><span class="date">${i+1}</span><span class="dot"></span>`;
+  const date=MaxGymLogic.getWeekdayDate(now,i);
+  const dateLabel=MaxGymLogic.formatDate(date);
+  const requiredDone=MaxGymLogic.isDayComplete(d.items,MaxGymLogic.getChecksForWeek(state,now),i);
+  const b=document.createElement("button");
+  b.className="day"+(i===selected?" active":"")+(requiredDone?" done":"");
+  const letter=document.createElement("span");letter.className="letter";letter.textContent=d.short;
+  const dateSpan=document.createElement("span");dateSpan.className="date";dateSpan.textContent=dateLabel;
+  const dot=document.createElement("span");dot.className="dot";
+  b.setAttribute("aria-label",d.name+" "+dateLabel);
+  b.append(letter,dateSpan,dot);
   b.addEventListener("click",()=>{selected=i;render()});nav.appendChild(b);
  });
 }
@@ -177,15 +207,23 @@ function renderHabits(){
  const box=document.getElementById("habitList");box.innerHTML="";
  habits.forEach((h,i)=>{
   const label=document.createElement("label");label.className="habit";
-  const input=document.createElement("input");input.type="checkbox";input.checked=!!state.habits[i];input.addEventListener("change",()=>{state.habits[i]=input.checked;localStorage.setItem(key,JSON.stringify(state))});
+  const input=document.createElement("input");input.type="checkbox";input.checked=MaxGymLogic.getHabitsForDate(state,new Date())[i]===true;
+  input.addEventListener("change",()=>{
+   const dateKey=MaxGymLogic.dateKey(new Date());
+   state.habitsByDate[dateKey]=state.habitsByDate[dateKey]||{};
+   state.habitsByDate[dateKey][i]=input.checked;
+   save();
+  });
   label.append(input,document.createTextNode(h));box.appendChild(label);
  });
 }
 function render(){renderNav();renderDay();renderHabits();renderStats()}
 document.getElementById("resetBtn").addEventListener("click",()=>{
- if(confirm("Wirklich alle gespeicherten Häkchen zurücksetzen?")){state={checks:{},habits:{}};save();render()}
+ if(confirm("Wirklich alle gespeicherten Häkchen und bisherigen Verläufe zurücksetzen?")){state=MaxGymLogic.createInitialState();state.migratedFromV1=true;save();render()}
 });
 render();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncPeriod()});
+window.addEventListener("focus",syncPeriod);
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
 </script>
 </body>
