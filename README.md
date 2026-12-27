@@ -3,10 +3,13 @@
 Kostenlose, installierbare Trainingsplan-Web-App (PWA).
 
 ## Dateien
-- `index.html` – App-Oberfläche und Trainingsplan
+- `index.html` – App-Oberfläche, Trainingsplan und Bedienlogik
+- `app-logic.js` – Datums-, Wochen-, Fortschritts- und Speicherlogik
 - `manifest.json` – App-Name, Symbol und Installationsangaben
 - `service-worker.js` – Offline-Caching
 - `icon.svg` – App-Symbol
+- `tests/regression.test.js` – automatisierte Regressionstests
+- `.github/workflows/test.yml` – GitHub-Actions-Testworkflow
 
 ## Lokal testen
 `index.html` im Browser öffnen. Zum Installieren als PWA und für Offline-Caching muss die App über HTTPS oder localhost bereitgestellt werden.
