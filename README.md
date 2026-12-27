@@ -32,3 +32,8 @@ Die GitHub-Actions-Prüfung führt die Tests und eine JSON-Prüfung des App-Mani
 ## Fortschrittsdaten
 
 Neue Trainingshäkchen werden nach Kalenderwoche (Montag bis Sonntag) und tägliche Basics nach lokalem Datum gespeichert. Undatierte Alt-Häkchen aus `maxgym_v1` werden bewusst nicht als aktuelle Woche oder heutiger Tag gewertet; der alte Speicher bleibt als lokale Sicherung unangetastet.
+
+
+## Übungsdemonstrationen
+
+16 Kraft- und Stabilitätsübungen besitzen ausgewählte YouTube-Demonstrationen. Die Videos werden erst beim Öffnen geladen, starten nicht automatisch und werden beim Schließen des Übungsbereichs entladen. YouTube benötigt eine Internetverbindung; die Videos selbst werden nicht offline gespeichert. Spaziergänge, allgemeine Mobilität und Geh-/Laufintervalle sind Aktivitätsblöcke und haben kein einzelnes Technikvideo.
