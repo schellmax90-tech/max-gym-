@@ -222,7 +222,7 @@ function renderDay(){
    replay.addEventListener("click",()=>{if(details.open){stage.classList.remove("failed");stage.classList.add("loading");frame.src=embedUrl}});
    const direct=document.createElement("a");direct.className="demo-link";direct.href=watchUrl;direct.target="_blank";direct.rel="noopener noreferrer";direct.textContent="Auf YouTube öffnen";
    actions.append(replay,direct);
-   const hint=document.createElement("p");hint.className="demo-hint";hint.textContent="Tippe im Player auf Play. Das Video startet an der passenden Stelle; beim Schließen wird es beendet.";
+   const hint=document.createElement("p");hint.className="demo-hint";hint.textContent="Quelle: "+demo.source+". Tippe im Player auf Play. Das Video startet an der passenden Stelle; beim Schließen wird es beendet.";
    details.addEventListener("toggle",()=>{if(details.open){stage.classList.remove("failed");stage.classList.add("loading");frame.src=embedUrl}else{frame.removeAttribute("src");stage.classList.remove("failed");stage.classList.add("loading")}});
    details.append(stage,actions,hint);card.appendChild(details);
   }
