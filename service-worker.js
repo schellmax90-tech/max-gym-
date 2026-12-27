@@ -1,4 +1,4 @@
-const CACHE="max-gym-cache-v5";
+const CACHE="max-gym-cache-v6";
 const CACHE_PREFIX="max-gym-cache-";
 const FILES=["./","./index.html","./app-logic.js","./manifest.json","./icon.svg"];
 const APP_SHELL=new URL("./index.html",self.registration.scope).href;
