@@ -43,6 +43,7 @@
     .exercise input:checked:after{content:"✓";font-weight:950;color:#10150c;font-size:14px}
     .exercise .name{font-size:13px;font-weight:750}.exercise .detail{display:block;color:var(--muted);font-size:11px;margin-top:2px}
     .exercise.completed .name{text-decoration:line-through;color:#89948e}
+    .exercise-card{background:var(--panel2);border:1px solid #2a3237;border-radius:14px;padding:12px}.exercise-card .exercise{background:transparent;border:0;border-radius:0;padding:0;cursor:default}.demo{margin:10px 0 0 33px;border-top:1px solid #354047;padding-top:8px}.demo summary{color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;list-style:none}.demo summary::-webkit-details-marker{display:none}.demo summary:before{content:"▶";font-size:10px;margin-right:8px}.demo[open] summary:before{content:"▼"}.demo-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:10px;background:#000}.demo-link{display:inline-block;margin-top:8px;color:var(--accent2);font-size:12px;text-decoration:underline}
     .note{font-size:12px;color:var(--muted);line-height:1.55;margin:13px 2px 0}
     .habits{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .habit{background:var(--panel2);border:1px solid #2a3237;border-radius:13px;padding:12px;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700}
@@ -129,6 +130,22 @@ function renderNav(){
   b.addEventListener("click",()=>{selected=i;render()});nav.appendChild(b);
  });
 }
+const demos={
+ "Beinpresse":{id:"oBs-PE34x7g",start:21},
+ "Brustpresse":{id:"oBs-PE34x7g",start:421},
+ "Latzug":{id:"oBs-PE34x7g",start:342},
+ "Beinbeuger":{id:"oBs-PE34x7g",start:129},
+ "Goblet Squat / Kniebeuge":{id:"oBs-PE34x7g",start:211},
+ "Sitzendes Rudern":{id:"oBs-PE34x7g",start:489},
+ "Schulterpresse":{id:"oBs-PE34x7g",start:553},
+ "Dead Bug":{id:"oBs-PE34x7g",start:607},
+ "Glute Bridge":{id:"8bbE64NuDTU",start:0},
+ "Step-ups":{id:"KDwzB6xuZ9o",start:0},
+ "Bird Dog":{id:"7kxNlzm0sRU",start:0},
+ "Wadenheben":{id:"vxwY7GXxL4k",start:0},
+ "Seitstütz auf Knien":{id:"K2VljzCC16g",start:0},
+ "Unterarmstütz auf Knien":{id:"pvIjsG5Svck",start:0}
+};
 function renderDay(){
  const d=days[selected];
  document.getElementById("selectedTitle").textContent=d.name+" · "+d.title;
@@ -137,10 +154,25 @@ function renderDay(){
  document.getElementById("dayNote").textContent=d.note;
  const list=document.getElementById("exerciseList");list.innerHTML="";
  d.items.forEach((it,j)=>{
-  const id=selected+"-"+j, label=document.createElement("label");label.className="exercise"+(checked(id)?" completed":"");
+  const id=selected+"-"+j, card=document.createElement("div");
+  card.className="exercise-card";
+  const label=document.createElement("label");label.className="exercise"+(checked(id)?" completed":"");
   const input=document.createElement("input");input.type="checkbox";input.checked=checked(id);input.addEventListener("change",()=>{state.checks[id]=input.checked;save();renderDay()});
-  const txt=document.createElement("span");txt.innerHTML=`<span class="name"></span><span class="detail"></span>`;txt.querySelector(".name").textContent=it[0];txt.querySelector(".detail").textContent=it[1];
-  label.append(input,txt);list.appendChild(label);
+  const txt=document.createElement("span");txt.innerHTML='<span class="name"></span><span class="detail"></span>';txt.querySelector(".name").textContent=it[0];txt.querySelector(".detail").textContent=it[1];
+  label.append(input,txt);card.appendChild(label);
+  const demo=demos[it[0]];
+  if(demo){
+   const details=document.createElement("details");details.className="demo";
+   const summary=document.createElement("summary");summary.textContent="Video-Demo ansehen";details.appendChild(summary);
+   const frame=document.createElement("iframe");frame.className="demo-frame";frame.loading="lazy";frame.title="Übungsdemonstration: "+it[0];frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;
+   frame.dataset.video="https://www.youtube-nocookie.com/embed/"+demo.id+"?start="+demo.start+"&rel=0";
+   details.addEventListener("toggle",()=>{if(details.open&&!frame.src)frame.src=frame.dataset.video});
+   details.appendChild(frame);card.appendChild(details);
+  } else if(it[0]==="Tibialis Raises"){
+   const details=document.createElement("details");details.className="demo";const summary=document.createElement("summary");summary.textContent="Video-Demo suchen";details.appendChild(summary);
+   const a=document.createElement("a");a.className="demo-link";a.href="https://www.youtube.com/results?search_query=tibialis+raises+exercise+demonstration";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Tibialis Raises auf YouTube ansehen";details.appendChild(a);card.appendChild(details);
+  }
+  list.appendChild(card);
  });
 }
 function renderHabits(){
