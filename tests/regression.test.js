@@ -111,11 +111,22 @@ test("Alle 16 Kraft- und Stabilitätsübungen besitzen eine konkrete YouTube-Dem
   assert.doesNotMatch(html, /movement-lab|3D-Demo|3D-Übungsdemonstration/);
 });
 
-test("YouTube-Player lädt erst beim Öffnen, startet nicht automatisch und wird beim Schließen entladen", () => {
+test("YouTube-Demo-Vorschaubilder und Verbindungen werden im Hintergrund vorbereitet", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /frame\.loading="lazy"/);
-  assert.match(html, /frame\.src=embedUrl/);
-  assert.match(html, /frame\.removeAttribute\("src"\)/);
-  assert.match(html, /frame\.allow="encrypted-media; picture-in-picture; fullscreen; web-share"/);
-  assert.doesNotMatch(html, /autoplay=1|allow="[^"]*autoplay/);
+  assert.match(html, /rel="preconnect" href="https:\\/\\/www\\.youtube-nocookie\\.com"/);
+  assert.match(html, /rel="preconnect" href="https:\\/\\/i\\.ytimg\\.com"/);
+  assert.match(html, /function preloadDemoAssets\\(\\)/);
+  assert.match(html, /new Image\\(\\)/);
+  assert.match(html, /hqdefault\\.jpg/);
+  assert.match(html, /new Set\\(Object\\.values\\(demos\\)\\.map\\(demo=>demo\\.id\\)\\)/);
+});
+
+test("YouTube-Demo startet beim Klick automatisch, springt zum Player und stoppt beim Schließen", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /autoplay=1/);
+  assert.match(html, /frame\\.src=demoEmbedUrl\\(demo,true\\)/);
+  assert.match(html, /frame\\.removeAttribute\\("src"\\)/);
+  assert.match(html, /frame\\.allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share"/);
+  assert.match(html, /scrollIntoView\\(/);
+  assert.doesNotMatch(html, /YOUTUBE-VIDEO WIRD GELADEN/);
 });
