@@ -25,3 +25,7 @@ node --test
 ```
 
 Die GitHub-Actions-Prüfung führt die Tests und eine JSON-Prüfung des App-Manifests bei Pushes und Pull Requests aus.
+
+## Fortschrittsdaten
+
+Neue Trainingshäkchen werden nach Kalenderwoche (Montag bis Sonntag) und tägliche Basics nach lokalem Datum gespeichert. Undatierte Alt-Häkchen aus `maxgym_v1` werden bewusst nicht als aktuelle Woche oder heutiger Tag gewertet; der alte Speicher bleibt als lokale Sicherung unangetastet.
