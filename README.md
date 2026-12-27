@@ -15,3 +15,13 @@ Kostenlose, installierbare Trainingsplan-Web-App (PWA).
 Die Dateien können in ein eigenes GitHub-Repository geladen und über GitHub Pages veröffentlicht werden. Das Veröffentlichen ist ein separater Schritt; erst danach kann die App über Chrome auf dem Android-Startbildschirm installiert werden.
 
 Fortschritt wird lokal im Browser über `localStorage` gespeichert. Browserdaten löschen oder ein anderes Gerät verwenden bedeutet, dass dieser lokale Fortschritt nicht automatisch übertragen wird.
+
+## Entwicklerprüfung
+
+Die Regressionstests benötigen keine zusätzlichen Pakete und laufen mit Node.js 22 oder neuer:
+
+```bash
+node --test
+```
+
+Die GitHub-Actions-Prüfung führt die Tests und eine JSON-Prüfung des App-Manifests bei Pushes und Pull Requests aus.
