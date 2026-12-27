@@ -43,7 +43,7 @@
     .exercise input:checked:after{content:"✓";font-weight:950;color:#10150c;font-size:14px}
     .exercise .name{font-size:13px;font-weight:750}.exercise .detail{display:block;color:var(--muted);font-size:11px;margin-top:2px}
     .exercise.completed .name{text-decoration:line-through;color:#89948e}
-    .exercise-card{background:var(--panel2);border:1px solid #2a3237;border-radius:14px;padding:12px}.exercise-card .exercise{background:transparent;border:0;border-radius:0;padding:0;cursor:default}.demo{margin:10px 0 0 33px;border-top:1px solid #354047;padding-top:8px}.demo summary{color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;list-style:none}.demo summary::-webkit-details-marker{display:none}.demo summary:before{content:"▶";font-size:10px;margin-right:8px}.demo[open] summary:before{content:"▼"}.demo-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:10px;background:#000}.demo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.demo-btn,.demo-link{border:1px solid #46533f;background:#202a1d;color:var(--accent2);border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;text-decoration:none}.demo-btn{cursor:pointer}.demo-hint{font-size:10px;color:var(--muted);margin:7px 0 0}
+    .exercise-card{background:var(--panel2);border:1px solid #2a3237;border-radius:14px;padding:12px}.exercise-card .exercise{background:transparent;border:0;border-radius:0;padding:0;cursor:default}.demo{margin:10px 0 0 33px;border-top:1px solid #354047;padding-top:8px}.demo summary{color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;list-style:none}.demo summary::-webkit-details-marker{display:none}.demo summary:before{content:"▶";font-size:10px;margin-right:8px}.demo[open] summary:before{content:"▼"}.demo-frame{display:block;width:100%;height:clamp(420px,68vh,560px);border:0;border-radius:10px;margin-top:10px;background:#000}.demo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.demo-btn,.demo-link{border:1px solid #46533f;background:#202a1d;color:var(--accent2);border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;text-decoration:none}.demo-btn{cursor:pointer}.demo-hint{font-size:10px;color:var(--muted);margin:7px 0 0}
     .note{font-size:12px;color:var(--muted);line-height:1.55;margin:13px 2px 0}
     .habits{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .habit{background:var(--panel2);border:1px solid #2a3237;border-radius:13px;padding:12px;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700}
@@ -131,24 +131,16 @@ function renderNav(){
  });
 }
 const demos={
- "Beinpresse":{id:"hiI-JdtEGIs",start:0},
- "Brustpresse":{id:"Bj_LahW_y6o",start:305},
- "Latzug":{id:"Bj_LahW_y6o",start:512},
- "Beinbeuger":{id:"fK0uZ3KRZRI",start:0},
- "Wadenheben":{id:"K_jsGgztcGU",start:0},
- "Dead Bug":{id:"3K-Od3uaOBk",start:0},
- "Goblet Squat / Kniebeuge":{id:"Imu428kJPBA",start:0},
- "Sitzendes Rudern":{id:"TeFo51Q_Nsc",start:0},
- "Schulterpresse":{id:"xDnOlHT950k",start:0},
- "Glute Bridge":{id:"tqp5XQPpTxY",start:0},
- "Step-ups":{id:"URHdW9js6DM",start:0},
- "Bird Dog":{id:"723Oeau9AdU",start:0}
+ "Brustpresse":{id:"machine-chest-press"},
+ "Latzug":{id:"lat-pulldown"},
+ "Wadenheben":{id:"calf-raise"},
+ "Dead Bug":{id:"dead-bug"},
+ "Goblet Squat / Kniebeuge":{id:"goblet-squat"},
+ "Sitzendes Rudern":{id:"cable-row"},
+ "Glute Bridge":{id:"bridge"}
 };
-const demoSearch={
- "Tibialis Raises":"tibialis raises exercise demonstration",
- "Unterarmstütz auf Knien":"knee plank beginner exercise demonstration",
- "Seitstütz auf Knien":"side plank knees beginner exercise demonstration"
-};
+const movementLabBase="https://movement-lab.pages.dev/de/exercises/";
+function demoUrl(id){return movementLabBase+encodeURIComponent(id)+"/"}
 function renderDay(){
  const d=days[selected];
  document.getElementById("selectedTitle").textContent=d.name+" · "+d.title;
@@ -165,21 +157,18 @@ function renderDay(){
   label.append(input,txt);card.appendChild(label);
   const demo=demos[it[0]];
   if(demo){
+   const url=demoUrl(demo.id);
    const details=document.createElement("details");details.className="demo";
-   const summary=document.createElement("summary");summary.textContent="Video-Demo ansehen";details.appendChild(summary);
-   const frame=document.createElement("iframe");frame.className="demo-frame";frame.title="Übungsdemonstration: "+it[0];frame.allow="autoplay; encrypted-media; picture-in-picture";frame.allowFullscreen=true;
-   const videoUrl="https://www.youtube-nocookie.com/embed/"+demo.id+"?start="+demo.start+"&autoplay=1&mute=1&playsinline=1&controls=1&rel=0";
+   const summary=document.createElement("summary");summary.textContent="3D-Demo ansehen";details.appendChild(summary);
+   const frame=document.createElement("iframe");frame.className="demo-frame";frame.title="3D-Übungsdemonstration: "+it[0];frame.loading="lazy";frame.allow="autoplay; fullscreen; xr-spatial-tracking";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
    const actions=document.createElement("div");actions.className="demo-actions";
-   const replay=document.createElement("button");replay.type="button";replay.className="demo-btn";replay.textContent="↻ Erneut abspielen";
-   replay.addEventListener("click",()=>{if(!details.open)return;frame.src="about:blank";frame.src=videoUrl+"&replay="+Date.now()});
-   const direct=document.createElement("a");direct.className="demo-link";direct.href="https://www.youtube.com/watch?v="+demo.id+(demo.start?"&t="+demo.start+"s":"");direct.target="_blank";direct.rel="noopener noreferrer";direct.textContent="Auf YouTube öffnen";
+   const replay=document.createElement("button");replay.type="button";replay.className="demo-btn";replay.textContent="↻ Animation neu starten";
+   replay.addEventListener("click",()=>{if(details.open)frame.src=url});
+   const direct=document.createElement("a");direct.className="demo-link";direct.href=url;direct.target="_blank";direct.rel="noopener noreferrer";direct.textContent="3D-Demo separat öffnen";
    actions.append(replay,direct);
-   const hint=document.createElement("p");hint.className="demo-hint";hint.textContent="Startet automatisch ohne Ton. Ton kannst du im Player einschalten.";
-   details.addEventListener("toggle",()=>{if(details.open){frame.src=videoUrl}else{frame.src="about:blank";frame.removeAttribute("src")}});
+   const hint=document.createElement("p");hint.className="demo-hint";hint.textContent="Startet beim Öffnen. Im 3D-Fenster kannst du pausieren, neu starten und die Geschwindigkeit ändern.";
+   details.addEventListener("toggle",()=>{if(details.open){frame.src=url}else{frame.removeAttribute("src")}});
    details.append(frame,actions,hint);card.appendChild(details);
-  } else if(demoSearch[it[0]]){
-   const details=document.createElement("details");details.className="demo";const summary=document.createElement("summary");summary.textContent="Video-Demo suchen";details.appendChild(summary);
-   const a=document.createElement("a");a.className="demo-link";a.href="https://www.youtube.com/results?search_query="+encodeURIComponent(demoSearch[it[0]]);a.target="_blank";a.rel="noopener noreferrer";a.textContent="Passende Übungsvideos auf YouTube ansehen";details.appendChild(a);card.appendChild(details);
   }
   list.appendChild(card);
  });
