@@ -113,20 +113,20 @@ test("Alle 16 Kraft- und Stabilitätsübungen besitzen eine konkrete YouTube-Dem
 
 test("YouTube-Demo-Vorschaubilder und Verbindungen werden im Hintergrund vorbereitet", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /rel="preconnect" href="https:\\/\\/www\\.youtube-nocookie\\.com"/);
-  assert.match(html, /rel="preconnect" href="https:\\/\\/i\\.ytimg\\.com"/);
-  assert.match(html, /function preloadDemoAssets\\(\\)/);
-  assert.match(html, /new Image\\(\\)/);
-  assert.match(html, /hqdefault\\.jpg/);
-  assert.match(html, /new Set\\(Object\\.values\\(demos\\)\\.map\\(demo=>demo\\.id\\)\\)/);
+  assert.ok(html.includes('rel="preconnect" href="https://www.youtube-nocookie.com"'));
+  assert.ok(html.includes('rel="preconnect" href="https://i.ytimg.com"'));
+  assert.ok(html.includes("function preloadDemoAssets()"));
+  assert.ok(html.includes("new Image()"));
+  assert.ok(html.includes("hqdefault.jpg"));
+  assert.ok(html.includes("new Set(Object.values(demos).map(demo=>demo.id))"));
 });
 
 test("YouTube-Demo startet beim Klick automatisch, springt zum Player und stoppt beim Schließen", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /autoplay=1/);
-  assert.match(html, /frame\\.src=demoEmbedUrl\\(demo,true\\)/);
-  assert.match(html, /frame\\.removeAttribute\\("src"\\)/);
-  assert.match(html, /frame\\.allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share"/);
-  assert.match(html, /scrollIntoView\\(/);
-  assert.doesNotMatch(html, /YOUTUBE-VIDEO WIRD GELADEN/);
+  assert.ok(html.includes("&autoplay=1"));
+  assert.ok(html.includes("frame.src=demoEmbedUrl(demo,true)"));
+  assert.ok(html.includes('frame.removeAttribute("src")'));
+  assert.ok(html.includes('frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share"'));
+  assert.ok(html.includes("stage.scrollIntoView("));
+  assert.ok(!html.includes("YOUTUBE-VIDEO WIRD GELADEN"));
 });
