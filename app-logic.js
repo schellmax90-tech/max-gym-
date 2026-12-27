@@ -61,15 +61,9 @@
     }
 
     const migrated = createInitialState();
-    if (isRecord(raw)) {
-      migrated.migratedFromV1 = true;
-      if (isRecord(raw.checks)) {
-        migrated.checksByWeek[weekKey(date)] = { ...raw.checks };
-      }
-      if (isRecord(raw.habits)) {
-        migrated.habitsByDate[dateKey(date)] = { ...raw.habits };
-      }
-    }
+    // Version 1 had no date/week information. Keep its separate localStorage
+    // entry untouched, but never mislabel undated checkmarks as current progress.
+    if (isRecord(raw)) migrated.migratedFromV1 = true;
     return migrated;
   }
 
