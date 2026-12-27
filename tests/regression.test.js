@@ -95,3 +95,27 @@ test("Service Worker löscht nur eigene Caches und wartet Cache-Schreibvorgänge
   assert.match(worker, /await cache\.put\(/);
   assert.match(worker, /if\(url\.origin!==self\.location\.origin\)return/);
 });
+
+
+test("Alle 16 Kraft- und Stabilitätsübungen besitzen eine konkrete YouTube-Demonstration", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const names = [
+    "Beinpresse", "Brustpresse", "Latzug", "Beinbeuger", "Wadenheben",
+    "Tibialis Raises", "Dead Bug", "Unterarmstütz auf Knien",
+    "Goblet Squat / Kniebeuge", "Sitzendes Rudern", "Schulterpresse",
+    "Glute Bridge", "Step-ups", "Bird Dog", "Seitstütz auf Knien", "Einbeinstand"
+  ];
+  for (const name of names) assert.ok(html.includes(JSON.stringify(name) + ":"), "YouTube-Zuordnung fehlt: " + name);
+  assert.match(html, /youtube-nocookie\.com\/embed\//);
+  assert.match(html, /https:\/\/www\.youtube\.com\/watch\?v=/);
+  assert.doesNotMatch(html, /movement-lab|3D-Demo|3D-Übungsdemonstration/);
+});
+
+test("YouTube-Player lädt erst beim Öffnen, startet nicht automatisch und wird beim Schließen entladen", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /frame\.loading="lazy"/);
+  assert.match(html, /frame\.src=embedUrl/);
+  assert.match(html, /frame\.removeAttribute\("src"\)/);
+  assert.match(html, /frame\.allow="encrypted-media; picture-in-picture; fullscreen; web-share"/);
+  assert.doesNotMatch(html, /autoplay=1|allow="[^"]*autoplay/);
+});
