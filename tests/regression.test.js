@@ -30,15 +30,15 @@ test("Wochenfortschritt trennt verschiedene Kalenderwochen", () => {
   assert.equal(logic.getChecksForWeek(state, new Date(2026, 11, 28))["0-0"], undefined);
 });
 
-test("Alte maxgym_v1-Daten werden einmalig in die aktuelle Woche und den heutigen Tag migriert", () => {
+test("Undatierte maxgym_v1-Daten werden nicht fälschlich der aktuellen Woche oder dem heutigen Tag zugeordnet", () => {
   const now = new Date(2026, 11, 27, 12);
   const state = logic.normalizeState(
     { checks: { "0-1": true }, habits: { 2: true } },
     now
   );
   assert.equal(state.migratedFromV1, true);
-  assert.equal(logic.getChecksForWeek(state, now)["0-1"], true);
-  assert.equal(logic.getHabitsForDate(state, now)[2], true);
+  assert.equal(logic.getChecksForWeek(state, now)["0-1"], undefined);
+  assert.equal(logic.getHabitsForDate(state, now)[2], undefined);
 });
 
 test("Optionale Übungen zählen weder zum Fortschritt noch als Voraussetzung für den Tagesabschluss", () => {
