@@ -77,3 +77,21 @@ test("Alte Verlaufsdaten werden begrenzt, aktuelle Daten bleiben erhalten", () =
   assert.ok(state.habitsByDate["2026-12-27"]);
   assert.ok(state.checksByWeek["2026-12-21"]);
 });
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+test("Das Inline-JavaScript der App ist syntaktisch gültig und lädt die Logikdatei", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const inlineScript = html.match(/<script>\\s*([\\s\\S]*?)\\s*<\\/script>/);
+  assert.ok(inlineScript, "Inline-App-Script wurde gefunden");
+  assert.doesNotThrow(() => new Function(inlineScript[1]));
+  assert.match(html, /<script src="app-logic\\.js"><\\/script>/);
+});
+
+test("Service Worker löscht nur eigene Caches und wartet Cache-Schreibvorgänge ab", () => {
+  const worker = fs.readFileSync(path.join(__dirname, "..", "service-worker.js"), "utf8");
+  assert.match(worker, /key\\.startsWith\\(CACHE_PREFIX\\)/);
+  assert.match(worker, /await cache\\.put\\(/);
+  assert.match(worker, /if\\(url\\.origin!==self\\.location\\.origin\\)return/);
+});
