@@ -182,7 +182,14 @@ function renderDay(){
   const id=selected+"-"+j, card=document.createElement("div");
   card.className="exercise-card";
   const label=document.createElement("label");label.className="exercise"+(checked(id)?" completed":"");
-  const input=document.createElement("input");input.type="checkbox";input.checked=checked(id);input.addEventListener("change",()=>{state.checksByWeek[activeWeekKey]=state.checksByWeek[activeWeekKey]||{};state.checksByWeek[activeWeekKey][id]=input.checked;save();renderDay()});
+  const input=document.createElement("input");input.type="checkbox";input.checked=checked(id);input.addEventListener("change",()=>{
+   const now=new Date();
+   activeDateKey=MaxGymLogic.dateKey(now);
+   activeWeekKey=MaxGymLogic.weekKey(now);
+   state.checksByWeek[activeWeekKey]=state.checksByWeek[activeWeekKey]||{};
+   state.checksByWeek[activeWeekKey][id]=input.checked;
+   save();renderDay();renderHabits();
+  });
   const txt=document.createElement("span");txt.innerHTML='<span class="name"></span><span class="detail"></span>';txt.querySelector(".name").textContent=it[0];txt.querySelector(".detail").textContent=it[1];
   label.append(input,txt);card.appendChild(label);
   const demo=demos[it[0]];
