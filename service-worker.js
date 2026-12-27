@@ -1,4 +1,4 @@
-const CACHE="max-gym-cache-v2";
+const CACHE="max-gym-cache-v3";
 const FILES=["./","./index.html","./manifest.json","./icon.svg"];
 
 self.addEventListener("install",event=>{
