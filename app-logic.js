@@ -49,8 +49,7 @@
     };
   }
 
-  function normalizeState(raw, now) {
-    const date = now instanceof Date ? now : new Date();
+  function normalizeState(raw) {
     if (isRecord(raw) && raw.version === 2) {
       return {
         version: 2,
