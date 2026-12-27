@@ -43,7 +43,7 @@
     .exercise input:checked:after{content:"✓";font-weight:950;color:#10150c;font-size:14px}
     .exercise .name{font-size:13px;font-weight:750}.exercise .detail{display:block;color:var(--muted);font-size:11px;margin-top:2px}
     .exercise.completed .name{text-decoration:line-through;color:#89948e}
-    .exercise-card{background:var(--panel2);border:1px solid #2a3237;border-radius:14px;padding:12px}.exercise-card .exercise{background:transparent;border:0;border-radius:0;padding:0;cursor:default}.demo{margin:10px 0 0 33px;border-top:1px solid #354047;padding-top:8px}.demo summary{color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;list-style:none}.demo summary::-webkit-details-marker{display:none}.demo summary:before{content:"▶";font-size:10px;margin-right:8px}.demo[open] summary:before{content:"▼"}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.demo-stage{position:relative;width:100%;aspect-ratio:16/9;min-height:180px;margin-top:10px;overflow:hidden;border:1px solid #303a40;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#20282c 0%,#090b0d 72%)}.demo-stage:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff08;border-radius:11px}.demo-stage.loading:before{content:"3D-ANSICHT WIRD GELADEN";position:absolute;inset:0;display:grid;place-items:center;color:#aab5ac;font-size:10px;font-weight:850;letter-spacing:1.5px}.demo-frame{position:relative;z-index:1;display:block;width:100%;height:100%;min-height:180px;border:0;background:transparent}.demo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.demo-btn,.demo-link{border:1px solid #46533f;background:#202a1d;color:var(--accent2);border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;text-decoration:none}.demo-btn{cursor:pointer}.demo-btn:focus-visible,.demo-link:focus-visible,.demo summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.demo-hint{font-size:10px;color:var(--muted);margin:7px 0 0}
+    .exercise-card{background:var(--panel2);border:1px solid #2a3237;border-radius:14px;padding:12px}.exercise-card .exercise{background:transparent;border:0;border-radius:0;padding:0;cursor:default}.demo{margin:10px 0 0 33px;border-top:1px solid #354047;padding-top:8px}.demo summary{color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;list-style:none}.demo summary::-webkit-details-marker{display:none}.demo summary:before{content:"▶";font-size:10px;margin-right:8px}.demo[open] summary:before{content:"▼"}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.demo-stage{position:relative;width:100%;aspect-ratio:16/9;min-height:180px;margin-top:10px;overflow:hidden;border:1px solid #303a40;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#20282c 0%,#090b0d 72%)}.demo-stage.failed:before{content:"VIDEO NICHT VERFÜGBAR – AUF YOUTUBE ÖFFNEN";position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center;color:#e3b58a;font-size:10px;font-weight:850;letter-spacing:1px}.demo-stage:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff08;border-radius:11px}.demo-stage.loading:before{content:"YOUTUBE-VIDEO WIRD GELADEN";position:absolute;inset:0;display:grid;place-items:center;color:#aab5ac;font-size:10px;font-weight:850;letter-spacing:1.5px}.demo-frame{position:relative;z-index:1;display:block;width:100%;height:100%;min-height:180px;border:0;background:transparent}.demo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.demo-btn,.demo-link{border:1px solid #46533f;background:#202a1d;color:var(--accent2);border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;text-decoration:none}.demo-btn{cursor:pointer}.demo-btn:focus-visible,.demo-link:focus-visible,.demo summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.demo-hint{font-size:10px;color:var(--muted);margin:7px 0 0}
     .note{font-size:12px;color:var(--muted);line-height:1.55;margin:13px 2px 0}
     .habits{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .habit{background:var(--panel2);border:1px solid #2a3237;border-radius:13px;padding:12px;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700}
@@ -161,16 +161,30 @@ function renderNav(){
  });
 }
 const demos={
- "Brustpresse":{id:"machine-chest-press"},
- "Latzug":{id:"lat-pulldown"},
- "Wadenheben":{id:"calf-raise"},
- "Dead Bug":{id:"dead-bug"},
- "Goblet Squat / Kniebeuge":{id:"goblet-squat"},
- "Sitzendes Rudern":{id:"cable-row"},
- "Glute Bridge":{id:"bridge"}
+ "Beinpresse":{id:"oBs-PE34x7g",start:21,source:"SELF"},
+ "Brustpresse":{id:"oBs-PE34x7g",start:421,source:"SELF"},
+ "Latzug":{id:"oBs-PE34x7g",start:342,source:"SELF"},
+ "Beinbeuger":{id:"_2Kd0d-JEUM",source:"NASM"},
+ "Wadenheben":{id:"wfoAnZWwv38",source:"UPEI"},
+ "Tibialis Raises":{id:"lBCRdjdWiTI",source:"Balance In Motion"},
+ "Dead Bug":{id:"oBs-PE34x7g",start:607,source:"SELF"},
+ "Unterarmstütz auf Knien":{id:"iDSHokfXqyA",source:"PureGym"},
+ "Goblet Squat / Kniebeuge":{id:"oBs-PE34x7g",start:211,source:"SELF"},
+ "Sitzendes Rudern":{id:"oBs-PE34x7g",start:489,source:"SELF"},
+ "Schulterpresse":{id:"oBs-PE34x7g",start:553,source:"SELF"},
+ "Glute Bridge":{id:"R1OXPHRqehw",source:"Cleveland Clinic"},
+ "Step-ups":{id:"buDRJkcqnVs",source:"Arthritis Foundation"},
+ "Bird Dog":{id:"LaLKNS7mxrk",start:129,source:"Margaret Martin, PT"},
+ "Seitstütz auf Knien":{id:"vgToBviNph0",source:"Physical Therapy & Hand Clinic"},
+ "Einbeinstand":{id:"Y_rfKi46CN0",start:53,source:"Margaret Martin, PT"}
 };
-const movementLabBase="https://movement-lab.pages.dev/de/exercises/";
-function demoUrl(id){return movementLabBase+encodeURIComponent(id)+"/"}
+function demoEmbedUrl(demo){
+ const start=demo.start? "&start="+demo.start:"";
+ return "https://www.youtube-nocookie.com/embed/"+demo.id+"?rel=0&modestbranding=1&playsinline=1"+start;
+}
+function demoWatchUrl(demo){
+ return "https://www.youtube.com/watch?v="+demo.id+(demo.start?"&t="+demo.start+"s":"");
+}
 function renderDay(){
  const d=days[selected];
  document.getElementById("selectedTitle").textContent=d.name+" · "+d.title;
@@ -194,20 +208,22 @@ function renderDay(){
   label.append(input,txt);card.appendChild(label);
   const demo=demos[it[0]];
   if(demo){
-   const url=demoUrl(demo.id);
+   const embedUrl=demoEmbedUrl(demo);
+   const watchUrl=demoWatchUrl(demo);
    const details=document.createElement("details");details.className="demo";
-   const summary=document.createElement("summary");summary.textContent="3D-Demo ansehen";details.appendChild(summary);
+   const summary=document.createElement("summary");summary.textContent="YouTube-Demo ansehen";details.appendChild(summary);
    const stage=document.createElement("div");stage.className="demo-stage loading";
-   const frame=document.createElement("iframe");frame.className="demo-frame";frame.title="3D-Übungsdemonstration: "+it[0];frame.loading="lazy";frame.allow="fullscreen; xr-spatial-tracking";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
-   const loadingLabel=document.createElement("span");loadingLabel.className="sr-only";loadingLabel.textContent="3D-Ansicht wird geladen";stage.append(frame,loadingLabel);
+   const frame=document.createElement("iframe");frame.className="demo-frame";frame.title="YouTube-Übungsdemonstration: "+it[0];frame.loading="lazy";frame.allow="encrypted-media; picture-in-picture; fullscreen; web-share";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
+   const loadingLabel=document.createElement("span");loadingLabel.className="sr-only";loadingLabel.textContent="YouTube-Video wird geladen";stage.append(frame,loadingLabel);
    frame.addEventListener("load",()=>stage.classList.remove("loading"));
+   frame.addEventListener("error",()=>{stage.classList.remove("loading");stage.classList.add("failed")});
    const actions=document.createElement("div");actions.className="demo-actions";
-   const replay=document.createElement("button");replay.type="button";replay.className="demo-btn";replay.textContent="↻ Animation neu starten";
-   replay.addEventListener("click",()=>{if(details.open){stage.classList.add("loading");frame.src=url}});
-   const direct=document.createElement("a");direct.className="demo-link";direct.href=url;direct.target="_blank";direct.rel="noopener noreferrer";direct.textContent="3D-Demo separat öffnen";
+   const replay=document.createElement("button");replay.type="button";replay.className="demo-btn";replay.textContent="↻ Video neu laden";
+   replay.addEventListener("click",()=>{if(details.open){stage.classList.remove("failed");stage.classList.add("loading");frame.src=embedUrl}});
+   const direct=document.createElement("a");direct.className="demo-link";direct.href=watchUrl;direct.target="_blank";direct.rel="noopener noreferrer";direct.textContent="Auf YouTube öffnen";
    actions.append(replay,direct);
-   const hint=document.createElement("p");hint.className="demo-hint";hint.textContent="Startet beim Öffnen. Im 3D-Fenster kannst du pausieren, neu starten und die Geschwindigkeit ändern.";
-   details.addEventListener("toggle",()=>{if(details.open){stage.classList.add("loading");frame.src=url}else{frame.removeAttribute("src");stage.classList.add("loading")}});
+   const hint=document.createElement("p");hint.className="demo-hint";hint.textContent="Tippe im Player auf Play. Das Video startet an der passenden Stelle; beim Schließen wird es beendet.";
+   details.addEventListener("toggle",()=>{if(details.open){stage.classList.remove("failed");stage.classList.add("loading");frame.src=embedUrl}else{frame.removeAttribute("src");stage.classList.remove("failed");stage.classList.add("loading")}});
    details.append(stage,actions,hint);card.appendChild(details);
   }
   list.appendChild(card);
