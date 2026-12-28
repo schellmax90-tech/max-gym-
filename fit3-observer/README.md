@@ -77,3 +77,20 @@ Logs remain in app memory until the app is closed. Copying logs places them in t
 - Verwendet Write-with-response, wenn die Characteristic dies unterstützt; andernfalls Write-without-response.
 - Es werden keine weiteren SAP-Nachrichten erzeugt oder beantwortet. Insbesondere keine OOBE-/Setup-, Health-, Workout-, Notification- oder FCDC-Schreibbefehle.
 - Das beantwortete Capability-Paket ist noch kein Nachweis für Workout-Start-/Stop-Ereignisse. Nach dem Test müssen Verbindung und weitere eingehende SAP-Pakete geprüft werden.
+
+
+## Version 0.7.0-diag7 – Manuelle Workout-Zeitmarkierungen
+
+- Neue lokale Schaltflächen „Fit3 START“ und „Fit3 ENDE“ für Zeitmarkierungen direkt nach dem manuellen Start bzw. Ende eines Workouts auf der Uhr.
+- Jede Markierung wird nur protokolliert, wenn eine aktive GATT-Verbindung besteht. Der Log enthält den lokalen Zeitstempel sowie `SystemClock.elapsedRealtime()` in Millisekunden und die Kennzeichnung `source=manual_user_tap`.
+- Die Schaltflächen senden keinerlei BLE-/SAP-/FCDC-Befehle und verändern keinen Zustand der Fit3. Sie markieren ausschließlich den vom Nutzer auf der Uhr ausgeführten Vorgang.
+- Die bestehende einmalige SAP-Capability-Antwort aus diag6 bleibt unverändert. Keine zusätzlichen SAP-Anwendungsbefehle, keine automatische Workout-Erkennung und keine Hintergrundüberwachung.
+- Eigenständige Android-Paket-ID: `de.trainify.fit3observer.diag7`; ältere Observer-Versionen bleiben parallel installierbar.
+
+### Testablauf für diag7
+
+1. Observer öffnen, „Nur SAP“ auswählen, Fit3 verbinden und warten, bis der SAP-Handshake erfolgreich ist.
+2. Auf der Fit3 ein Workout starten und unmittelbar danach im Observer „Fit3 START“ antippen.
+3. Workout auf der Fit3 beenden und unmittelbar danach „Fit3 ENDE“ antippen.
+4. „Logs kopieren“ und den vollständigen Log hier einfügen.
+5. Für einen Vergleichstest denselben Ablauf wiederholen. Die Markierungen sind Zeitanker; erst wiederholte Paketänderungen an denselben Übergängen können ein Workout-Event belegen.
