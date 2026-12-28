@@ -14,7 +14,8 @@ let nutritionDate=logic.dateKey(new Date()),nutrition=normalizeDay(await loadNut
 let timer=createTimer(state.timer);
 let timerInterval=null,scannerStop=null;
 const savedFoodsKey="maxgym_custom_foods",savedMealsKey="maxgym_custom_meals";
-const readSavedFoods=()=>{try{return JSON.parse(localStorage.getItem(savedFoodsKey)||"[]")}catch{return []}};\nconst readSavedMeals=()=>{try{return JSON.parse(localStorage.getItem(savedMealsKey)||"[]")}catch{return []}};
+const readSavedFoods=()=>{try{return JSON.parse(localStorage.getItem(savedFoodsKey)||"[]")}catch{return []}};
+const readSavedMeals=()=>{try{return JSON.parse(localStorage.getItem(savedMealsKey)||"[]")}catch{return []}};
 const writeSavedFoods=items=>localStorage.setItem(savedFoodsKey,JSON.stringify(items));
 function persist(){state.timer=timer.snapshot();saveCore(state)}
 function dateLabel(d){return new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"2-digit",month:"long"}).format(d)}
