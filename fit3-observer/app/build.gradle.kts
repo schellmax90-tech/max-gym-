@@ -8,11 +8,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.trainify.fit3observer.diag2"
+        applicationId = "de.trainify.fit3observer.diag3"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.2.0-diag2"
+        versionCode = 3
+        versionName = "0.3.0-diag3"
     }
 
     compileOptions {
