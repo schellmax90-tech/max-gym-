@@ -1,3 +1,4 @@
+import "./modules/music-player.js";
 import {days} from "./modules/workouts.js";
 import {demos,habits,allExercises,embedUrl,watchUrl} from "./modules/exercise-library.js";
 import {weekDates,shiftWeek,formatWeek} from "./modules/calendar.js";
