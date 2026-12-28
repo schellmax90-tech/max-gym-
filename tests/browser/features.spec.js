@@ -25,3 +25,12 @@ test("Musiksuche filtert Titel und Interpret ohne die gespeicherte Bibliothek zu
  await page.locator("#musicSort").selectOption("title");
  await expect(page.locator("#musicTrackList")).toContainText("Beta Track");
 });
+
+test("Audius-Suche zeigt Treffer und startet den Streaming-Player",async({page})=>{
+ await page.route("https://api.audius.co/v1/tracks/**",async route=>{const url=route.request().url();if(url.includes("/stream")){await route.fulfill({status:200,contentType:"audio/wav",body:makeWavFixture()});return}const data=url.includes("/search")?[{id:"audius-test-1",title:"Test Gym Song",user:{name:"Demo Artist"},duration:10,is_streamable:true,permalink:"/demo/test-gym-song"}]:[];await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({data})})});
+ await page.goto("/");await page.locator('[data-view="music"]').click();
+ await page.locator("#audiusSearchInput").fill("Test Gym Song");await page.locator("#audiusSearchButton").click();
+ await expect(page.locator("#audiusResults")).toContainText("Test Gym Song");
+ await page.locator('#audiusResults button[aria-label^="Audius abspielen"]').click();
+ await expect(page.locator("#musicMini")).toBeVisible();await expect(page.locator("#musicNowTitle")).toHaveText("Test Gym Song");
+});
