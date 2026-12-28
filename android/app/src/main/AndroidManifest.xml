@@ -12,6 +12,8 @@
     <application
         android:allowBackup="false"
         android:label="Trainify"
+        android:icon="@drawable/trainify_icon"
+        android:roundIcon="@drawable/trainify_icon"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
@@ -44,7 +46,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Allow Health Connect to launch Max GYM's consent/onboarding flow. -->
+        <!-- Allow Health Connect to launch Trainify's consent/onboarding flow. -->
         <activity
             android:name=".OnboardingActivity"
             android:exported="true"
