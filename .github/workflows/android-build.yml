@@ -1,13 +1,15 @@
-name: Max GYM Android build
+name: Trainify Android build
 
 on:
   push:
     branches:
       - feature/max-gym-foundation
+      - branding/trainify
   pull_request:
     branches:
       - main
       - feature/max-gym-foundation
+      - branding/trainify
   workflow_dispatch:
 
 permissions:
@@ -44,7 +46,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: max-gym-android-debug-apk
+          name: trainify-android-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
