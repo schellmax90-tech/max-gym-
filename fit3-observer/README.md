@@ -1,12 +1,13 @@
 # Fit3 Observer (isolated Android prototype)
 
-A local-only, read-mostly BLE diagnostic app for investigating whether a Galaxy Fit3 exposes workout start/stop state through notifications.
+A local-only, read-mostly BLE diagnostic app for investigating whether a Galaxy Fit3 exposes workout start/stop state through notifications. The diagnostic v2 package ID is `de.trainify.fit3observer.diag2`, so it can be installed alongside the original observer build.
 
 ## Safety and scope
 
 - Separate Android project under `fit3-observer/`; it does not change Trainify's app module or production application ID.
 - No internet permission, analytics, backend, telemetry, firmware writes, or SAP application commands.
-- Scans nearby BLE devices and lets the tester select the Fit3.
+- Scans for 30 seconds in low-latency mode without scan filters; records advertised name, service UUIDs, service-data UUIDs, manufacturer IDs, connectability and a limited raw advertisement dump. A device without a name may still be a Fit3 candidate.
+- Offers only devices currently reported as connectable for GATT connection.
 - Reads the GATT service/characteristic list.
 - Subscribes only to the known Fit3 SAP notification characteristic and the standard Heart Rate Measurement characteristic, when present.
 - Enabling a BLE notification requires a standard GATT CCCD descriptor write. This only enables notifications; the app never writes to the SAP command characteristic.
