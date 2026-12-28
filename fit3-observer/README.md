@@ -55,3 +55,13 @@ Logs remain in app memory until the app is closed. Copying logs places them in t
   Es werden keine Werte an die FCDC-Schreib-Characteristic `...2187`, keine SAP-Kommandos und keine Firmwareänderungen ausgeführt.
 - Der Dateninhalt der FCDC-Notifications ist unbekannt. Das Abonnement beweist noch keine Workout-Start-/Stop-Ereignisse.
 - Eigenständige Android-Paket-ID: `de.trainify.fit3observer.diag3`; parallel zu älteren Diagnose-APKs installierbar.
+
+
+## Version 0.5.0-diag5 – BLE MTU Diagnose
+
+- Fordert nach erfolgreicher GATT-Verbindung ein ATT-MTU von 247 Byte an und wartet auf `onMtuChanged`, bevor Dienste erkannt und Notifications aktiviert werden.
+- Protokolliert `MTU_REQUEST` und `MTU_CHANGED`, einschließlich tatsächlich ausgehandeltem MTU und Status.
+- Es werden weiterhin keine Werte an die SAP-Schreib-Characteristic gesendet. Die MTU-Aushandlung ist eine BLE-Transportoperation, kein SAP-Anwendungsbefehl.
+- Ziel: prüfen, ob die bisher bei Standard-MTU 23 auf 20 Byte begrenzte SAP-Capability-Anfrage vollständig (laut öffentlicher Protokollreferenz 105 Byte) empfangen wird.
+- Diese Diagnose beantwortet noch nicht, ob oder wie der SAP-Handshake beantwortet werden soll.
+- Eigenständige Android-Paket-ID: `de.trainify.fit3observer.diag5`.
