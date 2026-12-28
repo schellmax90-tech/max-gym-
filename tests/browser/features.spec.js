@@ -11,3 +11,17 @@ function makeWavFixture(){const sampleRate=8000,samples=sampleRate/2,dataSize=sa
 test("Musikdatei wird lokal importiert und bleibt nach Neuladen vorhanden",async({page})=>{await page.goto("/");await page.locator('[data-view="music"]').click();await page.locator("#musicImport").setInputFiles({name:"Test Artist - Test Song.wav",mimeType:"audio/wav",buffer:makeWavFixture()});await expect(page.locator("#musicTrackList")).toContainText("Test Song");await expect(page.locator("#musicTrackList")).toContainText("Test Artist");await page.reload();await page.locator('[data-view="music"]').click();await expect(page.locator("#musicTrackList")).toContainText("Test Song");await expect(page.locator("#musicStorage")).not.toHaveText("0 MB lokal")});
 test("Playlists können erstellt und importierten Titeln zugeordnet werden",async({page})=>{await page.goto("/");await page.locator('[data-view="music"]').click();await page.locator("#musicImport").setInputFiles({name:"Playlist Test.wav",mimeType:"audio/wav",buffer:makeWavFixture()});await page.locator("#musicPlaylistName").fill("Workout Mix");await page.locator("#musicCreatePlaylist").click();await expect(page.locator("#musicPlaylistSelect")).toHaveValue(/.+/);await page.locator("#musicPlaylistSelect").selectOption("all");await page.locator("#musicAddTargetSelect").selectOption({label:"Workout Mix"});await page.locator(".music-track-actions button[title^='Zur ausgewählten']").click();await page.locator("#musicPlaylistSelect").selectOption({label:"Workout Mix"});await expect(page.locator("#musicTrackList")).toContainText("Playlist Test")});
 test("Musikplayer bleibt unabhängig vom Trainings-Timer bedienbar",async({page})=>{await page.goto("/");await page.locator('[data-view="music"]').click();await page.locator("#musicImport").setInputFiles({name:"Timer Sound.wav",mimeType:"audio/wav",buffer:makeWavFixture()});await page.locator("#musicTrackList .music-track button[aria-label^='Abspielen']").click();await expect(page.locator("#musicMini")).toBeVisible();await page.locator('[data-view="timer"]').click();await page.locator("#timerMinutes").fill("0.1");await page.locator("#timerStart").click();await page.locator('[data-view="music"]').click();await expect(page.locator("#timerState")).toHaveText("Läuft");await expect(page.locator("#musicMini")).toBeVisible()});
+
+test("Musiksuche filtert Titel und Interpret ohne die gespeicherte Bibliothek zu verändern",async({page})=>{
+ await page.goto("/");await page.locator('[data-view="music"]').click();
+ await page.locator("#musicImport").setInputFiles([
+  {name:"Alpha Artist - Alpha Track.wav",mimeType:"audio/wav",buffer:makeWavFixture()},
+  {name:"Beta Artist - Beta Track.wav",mimeType:"audio/wav",buffer:makeWavFixture()}
+ ]);
+ await page.locator("#musicSearch").fill("Alpha");
+ await expect(page.locator("#musicTrackList")).toContainText("Alpha Track");
+ await expect(page.locator("#musicTrackList")).not.toContainText("Beta Track");
+ await page.locator("#musicSearch").fill("");
+ await page.locator("#musicSort").selectOption("title");
+ await expect(page.locator("#musicTrackList")).toContainText("Beta Track");
+});

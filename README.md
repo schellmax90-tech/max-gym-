@@ -9,7 +9,7 @@ Kostenlose, installierbare Trainings- und Ernährungs-PWA.
 - Gewohnheiten: tägliche Basics, Datumsauswahl und 7-Tage-Übersicht.
 - Timer: Countdown mit absolutem Endzeitstempel; bleibt bei App-Wechsel oder Display-Sperre korrekt.
 - Ernährung: Tagesziel, Kalorien, Protein/Kohlenhydrate/Fett, Mahlzeiten, Wasser, eigene Lebensmittel, Produktsuche und Barcode-Lookup.
-- Musik: lokaler Player ohne Werbung, Import eigener Audiodateien, Playlists, Warteschlange, Zufall/Wiederholung und Sperrbildschirm-Metadaten, sofern vom Browser unterstützt.
+- Musik: lokaler Player ohne Werbung, Import eigener Audiodateien, Playlists, Suche/Sortierung, Warteschlange, Zufall/Wiederholung und Sperrbildschirm-Metadaten, sofern vom Browser unterstützt.
 
 ## Daten und Datenschutz
 Trainings- und Habitdaten liegen lokal unter `maxgym_v3`. Beim ersten Start werden vorhandene Daten aus `maxgym_v2` übernommen; der alte Eintrag wird nicht gelöscht. Ernährungseinträge werden lokal in IndexedDB gespeichert (localStorage-Fallback). Es gibt kein Konto, keinen Server und keine Cloud-Synchronisierung.
