@@ -13,6 +13,7 @@ import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -42,6 +43,7 @@ import java.util.UUID
 class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val devices = linkedMapOf<String, BluetoothDevice>()
+    private val deviceButtons = linkedMapOf<String, Button>()
     private val logLines = mutableListOf<String>()
     private val subscriptionQueue = ArrayDeque<BluetoothGattCharacteristic>()
 
@@ -190,14 +192,20 @@ class MainActivity : Activity() {
             updateStatus("BLE-Scanner ist nicht verfügbar.")
             return
         }
+        if (scanning) stopScan()
         devices.clear()
+        deviceButtons.clear()
         devicesView.removeAllViews()
         scanning = true
-        updateStatus("Suche 12 Sekunden nach BLE-Geräten in der Nähe …")
+        updateStatus("Suche 30 Sekunden mit aktivem BLE-Scan; Werbedaten werden geprüft …")
         try {
-            scanner.startScan(scanCallback)
+            val settings = ScanSettings.Builder()
+                .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+                .setReportDelay(0)
+                .build()
+            scanner.startScan(null, settings, scanCallback)
             mainHandler.removeCallbacks(scanStop)
-            mainHandler.postDelayed(scanStop, 12_000)
+            mainHandler.postDelayed(scanStop, 30_000)
         } catch (error: SecurityException) {
             updateStatus("Bluetooth-Berechtigung fehlt: ${error.message}")
         } catch (error: Exception) {
@@ -219,9 +227,29 @@ class MainActivity : Activity() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val device = result.device
             val address = device.address ?: return
+            val record = result.scanRecord
+            val advertisedName = record?.deviceName?.takeIf { it.isNotBlank() }
+                ?: try { device.name?.takeIf { it.isNotBlank() } } catch (_: SecurityException) { null }
+                ?: "Unbenanntes BLE-Gerät"
+            val advertisedUuids = record?.serviceUuids?.map { it.uuid.toString() } ?: emptyList()
+            val sapAdvertised = advertisedUuids.any { it.equals(sapService.toString(), ignoreCase = true) }
+            val serviceDataUuids = record?.serviceData?.keys?.map { it.uuid.toString() } ?: emptyList()
+            val manufacturerIds = record?.manufacturerSpecificData?.let { data ->
+                (0 until data.size()).map { "0x%04X".format(data.keyAt(it)) }
+            } ?: emptyList()
+            val connectable = result.isConnectable
+            val rawAdvertisement = record?.bytes?.take(80)?.joinToString(" ") { "%02X".format(it) } ?: "keine"
+
             if (!devices.containsKey(address)) {
                 devices[address] = device
-                mainHandler.post { addDeviceButton(device, result.rssi) }
+                appendLog("BLE_ADV name=$advertisedName addr=…${address.takeLast(5)} rssi=${result.rssi} connectable=$connectable SAP_UUID=$sapAdvertised serviceUUIDs=${advertisedUuids.joinToString(",").ifBlank { "keine" }} serviceData=${serviceDataUuids.joinToString(",").ifBlank { "keine" }} manufacturer=${manufacturerIds.joinToString(",").ifBlank { "keine" }} raw=$rawAdvertisement")
+                mainHandler.post {
+                    addDeviceButton(device, result.rssi, advertisedName, sapAdvertised, connectable, address)
+                }
+            } else {
+                mainHandler.post {
+                    deviceButtons[address]?.text = deviceButtonLabel(advertisedName, result.rssi, sapAdvertised, connectable)
+                }
             }
         }
 
@@ -230,23 +258,39 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun deviceButtonLabel(name: String, rssi: Int, sapAdvertised: Boolean, connectable: Boolean): String {
+        val marker = if (sapAdvertised) " · SAP-Dienst" else ""
+        val state = if (connectable) " · Verbinden" else " · aktuell nicht verbindbar"
+        return "$name · Signal $rssi dBm$marker$state"
+    }
+
     @Suppress("MissingPermission")
-    private fun addDeviceButton(device: BluetoothDevice, rssi: Int) {
-        val name = try { device.name ?: "Unbenanntes BLE-Gerät" } catch (_: SecurityException) {
-            "BLE-Gerät"
+    private fun addDeviceButton(
+        device: BluetoothDevice,
+        rssi: Int,
+        name: String,
+        sapAdvertised: Boolean,
+        connectable: Boolean,
+        address: String
+    ) {
+        val button = makeButton(deviceButtonLabel(name, rssi, sapAdvertised, connectable)) {
+            if (connectable) {
+                stopScan()
+                connect(device)
+            }
         }
-        val button = makeButton("$name · Signal $rssi dBm · Verbinden") {
-            stopScan()
-            connect(device)
-        }
+        button.isEnabled = connectable
         devicesView.addView(button)
-        appendLog("Gerät gefunden: $name (Signal $rssi dBm)")
+        deviceButtons[address] = button
     }
 
     @Suppress("MissingPermission")
     private fun connect(device: BluetoothDevice) {
-        disconnect()
-        updateStatus("Verbinde mit Fit3-Gerät …")
+        if (gatt != null) {
+            appendLog("CONNECT ignoriert: Es läuft bereits ein GATT-Verbindungsversuch oder eine Verbindung.")
+            return
+        }
+        updateStatus("Verbinde mit BLE-Gerät …")
         appendLog("GATT-Verbindung wird aufgebaut.")
         try {
             gatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
@@ -262,6 +306,10 @@ class MainActivity : Activity() {
                 appendLog("GATT connection state=$newState status=$status")
                 if (status != BluetoothGatt.GATT_SUCCESS) {
                     updateStatus("GATT-Verbindungsfehler: $status")
+                    if (g === gatt) {
+                        try { g.close() } catch (_: Exception) { }
+                        gatt = null
+                    }
                     return@post
                 }
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
@@ -269,8 +317,12 @@ class MainActivity : Activity() {
                     @Suppress("MissingPermission")
                     g.discoverServices()
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                    updateStatus("Fit3 getrennt.")
+                    updateStatus("BLE-Gerät getrennt.")
                     subscriptionQueue.clear()
+                    if (g === gatt) {
+                        try { g.close() } catch (_: Exception) { }
+                        gatt = null
+                    }
                 }
             }
         }
