@@ -1,4 +1,4 @@
-const CACHE="max-gym-cache-v11";
+const CACHE="max-gym-cache-v12";
 const CACHE_PREFIX="max-gym-cache-";
 const FILES=["./","./index.html","./styles.css","./app-logic.js","./app.js","./manifest.json","./icon.svg","./modules/workouts.js","./modules/exercise-library.js","./modules/calendar.js","./modules/habits.js","./modules/timer.js","./modules/nutrition.js","./services/storage.js","./services/open-food-facts.js","./services/barcode-scanner.js","./modules/health-dashboard.js"];
 const APP_SHELL=new URL("./index.html",self.registration.scope).href;
