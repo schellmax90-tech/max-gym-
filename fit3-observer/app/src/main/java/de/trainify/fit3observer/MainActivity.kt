@@ -50,6 +50,8 @@ class MainActivity : Activity() {
     private lateinit var statusView: TextView
     private lateinit var devicesView: LinearLayout
     private lateinit var logView: TextView
+    private lateinit var modeView: TextView
+    private var channelMode = ChannelMode.BOTH
     private var gatt: BluetoothGatt? = null
     private var scanning = false
 
@@ -98,6 +100,19 @@ class MainActivity : Activity() {
         }
         root.addView(statusView)
 
+        modeView = TextView(this).apply {
+            textSize = 12f
+            setTextColor(0xFFF3D27A.toInt())
+            setPadding(0, 4, 0, 6)
+        }
+        root.addView(modeView)
+        val modes = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        modes.addView(makeButton("Nur SAP") { setChannelMode(ChannelMode.SAP_ONLY) }, weightedParams())
+        modes.addView(makeButton("Nur Puls") { setChannelMode(ChannelMode.HEART_RATE_ONLY) }, weightedParams())
+        modes.addView(makeButton("Beide") { setChannelMode(ChannelMode.BOTH) }, weightedParams())
+        root.addView(modes)
+        updateModeLabel()
+
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         actions.addView(makeButton("Fit3 suchen") { requestPermissionsThenScan() }, weightedParams())
         actions.addView(makeButton("Trennen") { disconnect() }, weightedParams())
@@ -128,6 +143,20 @@ class MainActivity : Activity() {
             setPadding(0, 12, 0, 0)
         })
         setContentView(root)
+    }
+
+    private fun setChannelMode(mode: ChannelMode) {
+        if (gatt != null) {
+            updateStatus("Bitte erst trennen, dann den Testkanal wechseln.")
+            return
+        }
+        channelMode = mode
+        updateModeLabel()
+        appendLog("TEST_PROFILE ${mode.label}")
+    }
+
+    private fun updateModeLabel() {
+        modeView.text = "Testkanal: ${channelMode.label} (vor dem Verbinden auswählen)"
     }
 
     private fun sectionTitle(value: String) = TextView(this).apply {
@@ -293,6 +322,9 @@ class MainActivity : Activity() {
             return
         }
         updateStatus("Verbinde mit BLE-Gerät …")
+        val targetName = try { device.name ?: "Unbenanntes BLE-Gerät" } catch (_: SecurityException) { "Name nicht lesbar" }
+        val targetAddress = try { device.address } catch (_: SecurityException) { "Adresse nicht lesbar" }
+        appendLog("GATT_TARGET name=$targetName addr=…${targetAddress.takeLast(5)} profile=${channelMode.label}")
         appendLog("GATT-Verbindung wird aufgebaut.")
         try {
             gatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
@@ -343,11 +375,15 @@ class MainActivity : Activity() {
                         appendLog("  CHAR ${characteristic.uuid} props=0x${characteristic.properties.toString(16)}")
                     }
                 }
-                val targets = listOf(
-                    sapService to sapNotify,
-                    fcdcService to fcdcNotify,
-                    heartRateService to heartRateMeasurement
-                )
+                val targets = when (channelMode) {
+                    ChannelMode.SAP_ONLY -> listOf(sapService to sapNotify)
+                    ChannelMode.HEART_RATE_ONLY -> listOf(heartRateService to heartRateMeasurement)
+                    ChannelMode.BOTH -> listOf(
+                        sapService to sapNotify,
+                        fcdcService to fcdcNotify,
+                        heartRateService to heartRateMeasurement
+                    )
+                }
                 subscriptionQueue.clear()
                 targets.forEach { (serviceId, characteristicId) ->
                     val characteristic = g.getService(serviceId)?.getCharacteristic(characteristicId)
@@ -477,6 +513,12 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         disconnect()
         super.onDestroy()
+    }
+
+    private enum class ChannelMode(val label: String) {
+        SAP_ONLY("Nur SAP"),
+        HEART_RATE_ONLY("Nur Herzfrequenz"),
+        BOTH("SAP + FCDC + Herzfrequenz")
     }
 
     companion object {
