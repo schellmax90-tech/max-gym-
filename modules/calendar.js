@@ -1,0 +1,1 @@
+export function weekDates(logic,date){return Array.from({length:7},(_,i)=>logic.getWeekdayDate(date,i))}export function shiftWeek(date,amount){const d=new Date(date);d.setDate(d.getDate()+amount*7);return d}export function formatWeek(logic,date){const a=logic.getWeekdayDate(date,0),b=logic.getWeekdayDate(date,6);return logic.formatDate(a)+" – "+logic.formatDate(b)}
