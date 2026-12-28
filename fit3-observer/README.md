@@ -1,6 +1,6 @@
 # Fit3 Observer (isolated Android prototype)
 
-A local-only, read-mostly BLE diagnostic app for investigating whether a Galaxy Fit3 exposes workout start/stop state through notifications. The diagnostic v2 package ID is `de.trainify.fit3observer.diag2`, so it can be installed alongside the original observer build.
+A local-only, read-mostly BLE diagnostic app for investigating whether a Galaxy Fit3 exposes workout start/stop state through notifications. The diagnostic v2 package ID is `de.trainify.fit3observer.diag2` This build is intended to be installed alongside earlier observer APKs., so it can be installed alongside the original observer build.
 
 ## Safety and scope
 
