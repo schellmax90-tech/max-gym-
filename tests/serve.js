@@ -41,5 +41,5 @@ http.createServer((request, response) => {
     response.end(content);
   });
 }).listen(4173, "127.0.0.1", () => {
-  process.stdout.write("Max GYM test server listening on http://127.0.0.1:4173\n");
+  process.stdout.write("Trainify test server listening on http://127.0.0.1:4173\n");
 });
