@@ -22,6 +22,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
@@ -53,6 +54,7 @@ class MainActivity : Activity() {
     private var channelMode = ChannelMode.BOTH
     private var gatt: BluetoothGatt? = null
     private var scanning = false
+    private var gattConnected = false
     private var sapHandshakeResponseAttempted = false
 
     private val bluetoothAdapter: BluetoothAdapter?
@@ -119,6 +121,18 @@ class MainActivity : Activity() {
         actions.addView(makeButton("Trennen") { disconnect() }, weightedParams())
         actions.addView(makeButton("Logs kopieren") { copyLogs() }, weightedParams())
         root.addView(actions)
+
+        root.addView(sectionTitle("WORKOUT-MARKIERUNGEN"))
+        root.addView(TextView(this).apply {
+            text = "Direkt nach Start oder Ende auf der Fit3 die passende Markierung antippen. Die Markierung wird nur lokal mit Zeitstempel protokolliert."
+            textSize = 11f
+            setTextColor(0xFFD1D5DB.toInt())
+            setPadding(0, 0, 0, 6)
+        })
+        val workoutMarkers = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        workoutMarkers.addView(makeButton("Fit3 START") { recordWorkoutMarker("START") }, weightedParams())
+        workoutMarkers.addView(makeButton("Fit3 ENDE") { recordWorkoutMarker("END") }, weightedParams())
+        root.addView(workoutMarkers)
 
         root.addView(sectionTitle("GEFUNDENE GERÄTE"))
         devicesView = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -326,6 +340,7 @@ class MainActivity : Activity() {
         val targetName = try { device.name ?: "Unbenanntes BLE-Gerät" } catch (_: SecurityException) { "Name nicht lesbar" }
         val targetAddress = try { device.address } catch (_: SecurityException) { "Adresse nicht lesbar" }
         sapHandshakeResponseAttempted = false
+        gattConnected = false
         appendLog("GATT_TARGET name=$targetName addr=…${targetAddress.takeLast(5)} profile=${channelMode.label}")
         appendLog("GATT-Verbindung wird aufgebaut.")
         try {
@@ -341,6 +356,7 @@ class MainActivity : Activity() {
             mainHandler.post {
                 appendLog("GATT connection state=$newState status=$status")
                 if (status != BluetoothGatt.GATT_SUCCESS) {
+                    gattConnected = false
                     updateStatus("GATT-Verbindungsfehler: $status")
                     if (g === gatt) {
                         try { g.close() } catch (_: Exception) { }
@@ -349,6 +365,7 @@ class MainActivity : Activity() {
                     return@post
                 }
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
+                    gattConnected = true
                     updateStatus("Verbunden. Fordere BLE-MTU für SAP-Diagnose an …")
                     @Suppress("MissingPermission")
                     val accepted = g.requestMtu(247)
@@ -359,6 +376,7 @@ class MainActivity : Activity() {
                         g.discoverServices()
                     }
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                    gattConnected = false
                     updateStatus("BLE-Gerät getrennt.")
                     subscriptionQueue.clear()
                     sapHandshakeResponseAttempted = false
@@ -599,7 +617,19 @@ class MainActivity : Activity() {
             try { it.close() } catch (_: Exception) { }
         }
         gatt = null
+        gattConnected = false
         updateStatus("Getrennt.")
+    }
+
+    private fun recordWorkoutMarker(type: String) {
+        if (!gattConnected || gatt == null) {
+            appendLog("WORKOUT_MARKER_REJECTED type=$type reason=no_active_GATT_connection")
+            updateStatus("Markierung nicht gespeichert: Observer ist nicht verbunden.")
+            return
+        }
+        val elapsed = SystemClock.elapsedRealtime()
+        appendLog("WORKOUT_MARKER type=$type elapsedRealtimeMs=$elapsed connection=connected source=manual_user_tap")
+        updateStatus(if (type == "START") "Start-Markierung lokal protokolliert." else "Ende-Markierung lokal protokolliert.")
     }
 
     private fun appendLog(message: String) {
