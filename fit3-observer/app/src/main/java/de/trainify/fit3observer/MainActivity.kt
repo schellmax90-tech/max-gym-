@@ -347,9 +347,15 @@ class MainActivity : Activity() {
                     return@post
                 }
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
-                    updateStatus("Verbunden. GATT-Dienste werden gelesen …")
+                    updateStatus("Verbunden. Fordere BLE-MTU für SAP-Diagnose an …")
                     @Suppress("MissingPermission")
-                    g.discoverServices()
+                    val accepted = g.requestMtu(247)
+                    appendLog("MTU_REQUEST requested=247 accepted=$accepted")
+                    if (!accepted) {
+                        appendLog("MTU_REQUEST nicht angenommen; fahre mit Standard-MTU fort.")
+                        @Suppress("MissingPermission")
+                        g.discoverServices()
+                    }
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     updateStatus("BLE-Gerät getrennt.")
                     subscriptionQueue.clear()
@@ -357,6 +363,17 @@ class MainActivity : Activity() {
                         try { g.close() } catch (_: Exception) { }
                         gatt = null
                     }
+                }
+            }
+        }
+
+        override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
+            mainHandler.post {
+                appendLog("MTU_CHANGED mtu=$mtu status=$status")
+                if (g === gatt) {
+                    updateStatus("MTU ausgehandelt ($mtu). GATT-Dienste werden gelesen …")
+                    @Suppress("MissingPermission")
+                    g.discoverServices()
                 }
             }
         }
