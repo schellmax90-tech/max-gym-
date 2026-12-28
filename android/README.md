@@ -1,6 +1,6 @@
-# Max GYM Android companion
+# Trainify Android companion
 
-This is the native Android shell for the existing Max GYM web app. It copies the current web files from the repository root into the Android app assets during the Gradle build, then serves them through AndroidX WebKit's local asset loader. No remote Max-GYM server is required for the dashboard bridge.
+This is the native Android shell for the existing Trainify web app. It copies the current web files from the repository root into the Android app assets during the Gradle build, then serves them through AndroidX WebKit's local asset loader. No remote Trainify server is required for the dashboard bridge.
 
 ## Requirements
 
@@ -21,9 +21,9 @@ The first implementation reads only:
 - The most recent sleep session
 - Today's exercise sessions
 
-All permissions are read-only and requested by the user at runtime. The app checks permissions again before every read. No health data is uploaded to a Max-GYM backend. The manifest also registers the Health Connect permission-rationale screen and onboarding entry points for both the Health Connect APK and Android 14+ system integration. The onboarding screen explains the requested data before the user grants access.
+All permissions are read-only and requested by the user at runtime. The app checks permissions again before every read. No health data is uploaded to a Trainify backend. The manifest also registers the Health Connect permission-rationale screen and onboarding entry points for both the Health Connect APK and Android 14+ system integration. The onboarding screen explains the requested data before the user grants access.
 
-On the phone, enable Samsung Health → Settings → Health Connect and allow the relevant data types to sync. Then use Gesundheit → Health Connect verbinden inside Max GYM.
+On the phone, enable Samsung Health → Settings → Health Connect and allow the relevant data types to sync. Then use Gesundheit → Health Connect verbinden inside Trainify.
 
 ## Live heart-rate status
 
@@ -35,4 +35,4 @@ Samsung Health Data SDK is the next optional investigation. Samsung's read-only 
 
 This repository's current CI is web-only. The Android app must still be built and tested in Android Studio on the Galaxy A34. A successful web CI run does not mean the native app has been compiled or the Fit3 has been verified.
 
-A successful GitHub Actions Android build publishes a temporary `max-gym-android-debug-apk` artifact for 7 days. This is a debug build for personal device testing, not a Play Store release.
+A successful GitHub Actions Android build publishes a temporary `trainify-android-debug-apk` artifact for 7 days. This is a debug build for personal device testing, not a Play Store release.
