@@ -4,12 +4,14 @@ on:
   push:
     branches:
       - research/fit3-observer
+      - research/fit3-observer-sap-handshake
     paths:
       - "fit3-observer/**"
       - ".github/workflows/fit3-observer.yml"
   pull_request:
     branches:
       - research/fit3-observer
+      - research/fit3-observer-sap-handshake
     paths:
       - "fit3-observer/**"
       - ".github/workflows/fit3-observer.yml"
