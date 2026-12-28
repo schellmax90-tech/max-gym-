@@ -1,19 +1,21 @@
-name: Max GYM browser checks
+name: Trainify browser checks
 
 on:
   push:
     branches:
       - test/free-playwright-browser-checks
       - feature/max-gym-foundation
+      - branding/trainify
   pull_request:
     branches:
       - main
       - feature/youtube-exercise-demos
       - feature/max-gym-foundation
+      - branding/trainify
   workflow_dispatch:
 
 concurrency:
-  group: max-gym-${{ github.ref }}
+  group: trainify-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
