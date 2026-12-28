@@ -44,3 +44,14 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 ## Privacy
 
 Logs remain in app memory until the app is closed. Copying logs places them in the Android clipboard. Review and remove copied logs when no longer needed.
+
+
+## Version 0.3.0-diag3 – FCDC Notify Diagnose
+
+- Zusätzliches passives Abonnement der auf dem Gerät beobachteten Characteristic
+  `c5fa31be-f597-4d9e-a8e0-0e4342c25188` im Dienst `0000fcdc-0000-1000-8000-00805f9b34fb`.
+- Eingehende Benachrichtigungen werden lokal mit Zeitstempel, UUID, Länge und Hex-Daten protokolliert.
+- Zum Aktivieren von BLE-Notifications wird ausschließlich der standardisierte CCCD-Deskriptor gesetzt.
+  Es werden keine Werte an die FCDC-Schreib-Characteristic `...2187`, keine SAP-Kommandos und keine Firmwareänderungen ausgeführt.
+- Der Dateninhalt der FCDC-Notifications ist unbekannt. Das Abonnement beweist noch keine Workout-Start-/Stop-Ereignisse.
+- Eigenständige Android-Paket-ID: `de.trainify.fit3observer.diag3`; parallel zu älteren Diagnose-APKs installierbar.
