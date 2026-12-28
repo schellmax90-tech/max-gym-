@@ -44,7 +44,7 @@ test("Friday exercise demo opens with its own mapped timestamp", async ({ page }
 test("mobile layout has no horizontal page overflow", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-  await expect(page.locator(".brand")).toContainText("MAX");
+  await expect(page.locator(".brand")).toContainText("TRAINIFY");
 
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
