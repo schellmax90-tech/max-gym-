@@ -1,8 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5ff9b"/><stop offset="1" stop-color="#9be34d"/></linearGradient></defs>
-<rect width="512" height="512" rx="112" fill="#101214"/>
-<path d="M92 112h328v82H92z" fill="url(#accent)"/>
-<path d="M215 194h82v206h-82z" fill="#f4f7f8"/>
-<path d="M126 400h260" stroke="#b6f36b" stroke-width="18" stroke-linecap="round"/>
-<circle cx="256" cy="153" r="13" fill="#101214"/>
+<defs>
+  <linearGradient id="gold" x1="120" y1="70" x2="390" y2="450" gradientUnits="userSpaceOnUse"><stop stop-color="#F3D27A"/><stop offset=".52" stop-color="#D6A84F"/><stop offset="1" stop-color="#A8732E"/></linearGradient>
+  <radialGradient id="bg" cx="30%" cy="18%" r="90%"><stop stop-color="#202943"/><stop offset="1" stop-color="#0B1020"/></radialGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="188" fill="none" stroke="#D6A84F" stroke-width="15" stroke-linecap="round" stroke-dasharray="940 245" transform="rotate(-48 256 256)" opacity=".92"/>
+<g fill="url(#gold)" stroke="#F3D27A" stroke-linejoin="round">
+  <path d="M225 171c-19-4-34-18-39-37-4-15 2-29 14-34 12-5 25 3 30 18l7 23 19 9 19-9 7-23c5-15 18-23 30-18 12 5 18 19 14 34-5 19-20 33-39 37l-7 15c18 11 31 30 35 54l13 86c2 15-7 28-22 31-15 3-29-7-32-22l-18-68-18 68c-3 15-17 25-32 22-15-3-24-16-22-31l13-86c4-24 17-43 35-54z"/>
+  <path d="M207 177c-21-19-38-33-58-32-20 1-36 17-43 37l-13 37c-5 14 1 28 14 33 13 5 27-1 33-14l12-27 30 20 24-19z"/>
+  <path d="M305 177c21-19 38-33 58-32 20 1 36 17 43 37l13 37c5 14-1 28-14 33-13 5-27-1-33-14l-12-27-30 20-24-19z"/>
+  <path d="M102 164c-8-10-8-24 1-33l17-18c9-10 24-10 34-1 10 9 10 24 1 34l-17 18c-9 10-25 10-36 0z"/>
+  <path d="M410 164c8-10 8-24-1-33l-17-18c-9-10-24-10-34-1-10 9-10 24-1 34l17 18c9 10 25 10 36 0z"/>
+</g>
+<path d="M214 273c14 10 28 15 42 15s28-5 42-15" fill="none" stroke="#8F642C" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+<path d="M202 344c18 17 36 25 54 25s36-8 54-25" fill="none" stroke="#F3D27A" stroke-width="10" stroke-linecap="round"/>
 </svg>
