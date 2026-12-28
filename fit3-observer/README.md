@@ -5,13 +5,14 @@ A local-only, read-mostly BLE diagnostic app for investigating whether a Galaxy 
 ## Safety and scope
 
 - Separate Android project under `fit3-observer/`; it does not change Trainify's app module or production application ID.
-- No internet permission, analytics, backend, telemetry, firmware writes, or SAP application commands.
+- No internet permission, analytics, backend, telemetry, firmware writes, or log uploads.
 - Scans for 30 seconds in low-latency mode without scan filters; records advertised name, service UUIDs, service-data UUIDs, manufacturer IDs, connectability and a limited raw advertisement dump. A device without a name may still be a Fit3 candidate.
 - Offers only devices currently reported as connectable for GATT connection.
-- Reads the GATT service/characteristic list.
-- Subscribes only to the known Fit3 SAP notification characteristic and the standard Heart Rate Measurement characteristic, when present.
-- Enabling a BLE notification requires a standard GATT CCCD descriptor write. This only enables notifications; the app never writes to the SAP command characteristic.
-- Raw notifications are shown locally with timestamps and can be copied to the clipboard. The app does not upload logs.
+- Reads the GATT service/characteristic list and subscribes to the selected SAP, FCDC and/or standard Heart Rate notifications.
+- Enabling BLE notifications requires a standard GATT CCCD descriptor write.
+- In diag6 only, the app may send exactly one SAP capability-handshake reply per GATT connection: it accepts only a 105-byte packet with header `68 14` and the observed `SAMSUNG_ACCESSARY__` signature, copies the packet byte-for-byte, and changes only byte 1 from `0x14` to `0x15`.
+- The app does not send SAP setup, health, workout, notification, FCDC or other application commands. If the handshake packet does not match exactly, it is ignored. A failed/rejected response is not retried during that connection.
+- Raw notifications and handshake status are shown locally with timestamps and can be copied to the clipboard. The app does not upload logs.
 
 ## Build
 
@@ -65,3 +66,14 @@ Logs remain in app memory until the app is closed. Copying logs places them in t
 - Ziel: prüfen, ob die bisher bei Standard-MTU 23 auf 20 Byte begrenzte SAP-Capability-Anfrage vollständig (laut öffentlicher Protokollreferenz 105 Byte) empfangen wird.
 - Diese Diagnose beantwortet noch nicht, ob oder wie der SAP-Handshake beantwortet werden soll.
 - Eigenständige Android-Paket-ID: `de.trainify.fit3observer.diag5`.
+
+
+## Version 0.6.0-diag6 – Einmalige SAP-Capability-Antwort
+
+- Neue separate Paket-ID: `de.trainify.fit3observer.diag6`; ältere Observer-Versionen bleiben parallel installierbar.
+- Nach Aktivierung der SAP-Notifications prüft der Observer eingehende Pakete streng: exakt 105 Byte, Header `68 14` und ASCII-Signatur `SAMSUNG_ACCESSARY__` ab Byte 7.
+- Nur bei vollständiger Übereinstimmung wird eine Kopie des Pakets zurückgesendet, wobei ausschließlich Byte 1 von `0x14` auf `0x15` geändert wird.
+- Es wird maximal ein Antwortversuch pro GATT-Verbindung durchgeführt. Keine Wiederholung nach Ablehnung oder Fehler.
+- Verwendet Write-with-response, wenn die Characteristic dies unterstützt; andernfalls Write-without-response.
+- Es werden keine weiteren SAP-Nachrichten erzeugt oder beantwortet. Insbesondere keine OOBE-/Setup-, Health-, Workout-, Notification- oder FCDC-Schreibbefehle.
+- Das beantwortete Capability-Paket ist noch kein Nachweis für Workout-Start-/Stop-Ereignisse. Nach dem Test müssen Verbindung und weitere eingehende SAP-Pakete geprüft werden.
