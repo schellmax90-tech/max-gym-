@@ -1,7 +1,7 @@
 {
-  "name": "Max GYM",
-  "short_name": "Max GYM",
-  "description": "YOU VS. YOU – dein persönlicher Trainingsplan",
+  "name": "Trainify",
+  "short_name": "Trainify",
+  "description": "Trainify – dein persönlicher Trainings- und Gesundheitsbegleiter",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
