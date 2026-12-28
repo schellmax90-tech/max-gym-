@@ -24,10 +24,10 @@ android {
     }
     buildTypes {
         getByName("debug") {
-            // Keep the existing com.maxgym.app installation and its local data intact.
-            // The test APK gets a separate package ID and can be installed side by side.
-            applicationIdSuffix = ".test"
-            versionNameSuffix = "-test"
+            // Give this CI test build a fresh package ID so it cannot collide
+            // with earlier CI-signed test APKs or the existing production app.
+            applicationIdSuffix = ".test2"
+            versionNameSuffix = "-test2"
         }
     }
     sourceSets.getByName("main").assets.srcDir(generatedWebAssets)
