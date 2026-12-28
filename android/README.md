@@ -21,7 +21,7 @@ The first implementation reads only:
 - The most recent sleep session
 - Today's exercise sessions
 
-All permissions are read-only and requested by the user at runtime. The app checks permissions again before every read. No health data is uploaded to a Max-GYM backend.
+All permissions are read-only and requested by the user at runtime. The app checks permissions again before every read. No health data is uploaded to a Max-GYM backend. The manifest also registers the Health Connect permission-rationale screen and onboarding entry points for both the Health Connect APK and Android 14+ system integration. The onboarding screen explains the requested data before the user grants access.
 
 On the phone, enable Samsung Health → Settings → Health Connect and allow the relevant data types to sync. Then use Gesundheit → Health Connect verbinden inside Max GYM.
 
