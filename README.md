@@ -9,6 +9,7 @@ Kostenlose, installierbare Trainings- und Ernährungs-PWA.
 - Gewohnheiten: tägliche Basics, Datumsauswahl und 7-Tage-Übersicht.
 - Timer: Countdown mit absolutem Endzeitstempel; bleibt bei App-Wechsel oder Display-Sperre korrekt.
 - Ernährung: Tagesziel, Kalorien, Protein/Kohlenhydrate/Fett, Mahlzeiten, Wasser, eigene Lebensmittel, Produktsuche und Barcode-Lookup.
+- Musik: lokaler Player ohne Werbung, Import eigener Audiodateien, Playlists, Warteschlange, Zufall/Wiederholung und Sperrbildschirm-Metadaten, sofern vom Browser unterstützt.
 
 ## Daten und Datenschutz
 Trainings- und Habitdaten liegen lokal unter `maxgym_v3`. Beim ersten Start werden vorhandene Daten aus `maxgym_v2` übernommen; der alte Eintrag wird nicht gelöscht. Ernährungseinträge werden lokal in IndexedDB gespeichert (localStorage-Fallback). Es gibt kein Konto, keinen Server und keine Cloud-Synchronisierung.
@@ -26,3 +27,6 @@ npm test
 npm run test:e2e
 ```
 Playwright-Tests benötigen die in `package.json` gepinnte Dev-Abhängigkeit und Chromium. GitHub Actions führt Regressionstests und Desktop-/Mobile-Browserprüfungen aus.
+
+## Lokaler Musikplayer
+Audiodateien werden nach ausdrücklicher Dateiauswahl als Blobs in einer separaten IndexedDB-Datenbank (`maxgym-music`) gespeichert. Es gibt keinen Upload, keinen Streamingdienst, keine Werbung und keine kostenpflichtige API. Titel-/Interpret-Informationen werden zunächst aus dem Dateinamen abgeleitet; die Dateien bleiben auf dem jeweiligen Gerät und werden nicht synchronisiert. Unterstützte Audioformate hängen vom Browser ab. Die Media Session API für Sperrbildschirm-/Headset-Steuerung ist optional und wird nur verwendet, wenn der Browser sie anbietet. Browser-Speicher kann begrenzt sein; die App zeigt die lokale Bibliotheksgröße und behandelt Speicherfehler.

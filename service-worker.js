@@ -1,6 +1,6 @@
-const CACHE="max-gym-cache-v7";
+const CACHE="max-gym-cache-v8";
 const CACHE_PREFIX="max-gym-cache-";
-const FILES=["./","./index.html","./styles.css","./app-logic.js","./app.js","./manifest.json","./icon.svg","./modules/workouts.js","./modules/exercise-library.js","./modules/calendar.js","./modules/habits.js","./modules/timer.js","./modules/nutrition.js","./services/storage.js","./services/open-food-facts.js","./services/barcode-scanner.js"];
+const FILES=["./","./index.html","./styles.css","./app-logic.js","./app.js","./manifest.json","./icon.svg","./modules/workouts.js","./modules/exercise-library.js","./modules/calendar.js","./modules/habits.js","./modules/timer.js","./modules/nutrition.js","./services/storage.js","./services/open-food-facts.js","./services/barcode-scanner.js","./modules/music-player.js"];
 const APP_SHELL=new URL("./index.html",self.registration.scope).href;
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(CACHE_PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
