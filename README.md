@@ -26,3 +26,8 @@ npm test
 npm run test:e2e
 ```
 Playwright-Tests benötigen die in `package.json` gepinnte Dev-Abhängigkeit und Chromium. GitHub Actions führt Regressionstests und Desktop-/Mobile-Browserprüfungen aus.
+
+
+## Android / Samsung Health
+
+The optional Android companion lives in `android/`. It packages the current web app locally and reads heart rate, steps, active calories, sleep and exercise summaries from Health Connect after explicit read permission. Samsung Health can sync Galaxy Fit3 data into Health Connect. The browser-only PWA remains usable without the Android bridge. See [android/README.md](android/README.md) for setup and known limitations. Live Fit3 pulse is not claimed until verified on a physical Galaxy A34.
