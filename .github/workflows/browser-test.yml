@@ -3,11 +3,11 @@ name: Max GYM browser checks
 on:
   push:
     branches:
-      - test/free-playwright-browser-checks
+      - test/free-playwright-browser-checks\n      - feature/max-gym-foundation
   pull_request:
     branches:
       - main
-      - feature/youtube-exercise-demos
+      - feature/youtube-exercise-demos\n      - feature/max-gym-foundation
   workflow_dispatch:
 
 permissions:
