@@ -15,7 +15,7 @@
         android:icon="@drawable/trainify_icon"
         android:roundIcon="@drawable/trainify_icon"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:theme="@style/TrainifyTheme"
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
