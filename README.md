@@ -1,4 +1,4 @@
-# Max GYM
+# Trainify
 
 Kostenlose, installierbare Trainings- und Ernährungs-PWA.
 
@@ -13,7 +13,7 @@ Kostenlose, installierbare Trainings- und Ernährungs-PWA.
 ## Daten und Datenschutz
 Trainings- und Habitdaten liegen lokal unter `maxgym_v3`. Beim ersten Start werden vorhandene Daten aus `maxgym_v2` übernommen; der alte Eintrag wird nicht gelöscht. Ernährungseinträge werden lokal in IndexedDB gespeichert (localStorage-Fallback). Es gibt kein Konto, keinen Server und keine Cloud-Synchronisierung.
 
-Open Food Facts wird für Produktsuche und Barcode-Lookup verwendet (Datenbanklizenz ODbL). Die Daten können unvollständig oder fehlerhaft sein; Nährwerte sollten vor dem Speichern geprüft werden. Die Such-API wird direkt aus dem Browser aufgerufen; Browser kontrollieren den User-Agent-Header, daher kann Max GYM keinen eigenen API-User-Agent setzen. Falls Open Food Facts dies für die produktive Nutzung zwingend verlangt oder die Suche CORS-seitig blockiert, wäre ein eigener kleiner Proxy nötig. Ein solcher Backend-Dienst ist derzeit bewusst nicht eingerichtet. Externe Suche/Barcode-Abfrage benötigt Internet. Eigene Lebensmittel und gespeicherte Tagesdaten bleiben lokal verfügbar. Kamera-Barcode-Scan nutzt die native BarcodeDetector-API, wenn der Browser sie unterstützt; manuelle Eingabe bleibt als Fallback.
+Open Food Facts wird für Produktsuche und Barcode-Lookup verwendet (Datenbanklizenz ODbL). Die Daten können unvollständig oder fehlerhaft sein; Nährwerte sollten vor dem Speichern geprüft werden. Die Such-API wird direkt aus dem Browser aufgerufen; Browser kontrollieren den User-Agent-Header, daher kann Trainify keinen eigenen API-User-Agent setzen. Falls Open Food Facts dies für die produktive Nutzung zwingend verlangt oder die Suche CORS-seitig blockiert, wäre ein eigener kleiner Proxy nötig. Ein solcher Backend-Dienst ist derzeit bewusst nicht eingerichtet. Externe Suche/Barcode-Abfrage benötigt Internet. Eigene Lebensmittel und gespeicherte Tagesdaten bleiben lokal verfügbar. Kamera-Barcode-Scan nutzt die native BarcodeDetector-API, wenn der Browser sie unterstützt; manuelle Eingabe bleibt als Fallback.
 
 ## PWA / Offline
 Zum Installieren und für Service-Worker-Caching über HTTPS oder localhost bereitstellen. Die App-Shell und JavaScript-Module werden vorab gecached. YouTube-Videos und externe Produktabfragen benötigen Internet.
