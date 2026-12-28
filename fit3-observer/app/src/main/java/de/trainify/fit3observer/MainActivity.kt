@@ -557,7 +557,7 @@ class MainActivity : Activity() {
             }
         }
 
-        // Fail closed: one attempt only, and only the documented 0x14 -> 0x15 reply.
+        // Fail closed: one attempt only; echo the exact capability frame and change only 0x14 -> 0x15.
         sapHandshakeResponseAttempted = true
         val response = request.copyOf().also { it[1] = 0x15.toByte() }
         val mode = if (writeType == BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) "WITH_RESPONSE" else "WITHOUT_RESPONSE"
