@@ -7,6 +7,7 @@ import {meals,emptyDay,normalizeDay,totals,makeEntry} from "./modules/nutrition.
 import {loadCore,saveCore,loadNutrition,saveNutrition,listNutritionDates} from "./services/storage.js";
 import {searchFoods,lookupBarcode} from "./services/open-food-facts.js";
 import {startScanner} from "./services/barcode-scanner.js";
+import {createHealthDashboard} from "./modules/health-dashboard.js";
 
 const $=id=>document.getElementById(id),logic=window.MaxGymLogic;
 const makeId=()=>globalThis.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(36).slice(2);
@@ -14,6 +15,7 @@ let state=loadCore(),selectedDate=new Date(),habitDate=new Date(),calendarDate=n
 let nutritionDate=logic.dateKey(new Date()),nutrition=normalizeDay(await loadNutrition(nutritionDate));
 let timer=createTimer(state.timer);
 let timerInterval=null,scannerStop=null;
+const healthDashboard=createHealthDashboard($("healthDashboard"));
 const savedFoodsKey="maxgym_custom_foods",savedMealsKey="maxgym_custom_meals";
 const readSavedFoods=()=>{try{return JSON.parse(localStorage.getItem(savedFoodsKey)||"[]")}catch{return []}};
 const readSavedMeals=()=>{try{return JSON.parse(localStorage.getItem(savedMealsKey)||"[]")}catch{return []}};
@@ -21,7 +23,7 @@ const writeSavedFoods=items=>localStorage.setItem(savedFoodsKey,JSON.stringify(i
 function persist(){state.timer=timer.snapshot();saveCore(state)}
 function dateLabel(d){return new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"2-digit",month:"long"}).format(d)}
 function dayIndex(d){return (d.getDay()+6)%7}
-function setView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));if(name==="library")renderLibrary();if(name==="calendar")renderCalendar();if(name==="habits")renderHabits();if(name==="nutrition")renderNutrition()}
+function setView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));if(name==="library")renderLibrary();if(name==="calendar")renderCalendar();if(name==="habits")renderHabits();if(name==="nutrition")renderNutrition();if(name==="health")healthDashboard.refresh()}
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 
 function checksFor(date){return logic.getChecksForWeek(state,date)}
