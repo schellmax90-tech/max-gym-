@@ -1,10 +1,10 @@
-import {searchAudiusTracks,getTrendingAudiusTracks,getAudiusStreamUrl} from "../services/audius.js";
+import {searchAudiusTracks,getTrendingAudiusTracks,getAudiusStreamUrl,saveAudiusApiKey} from "../services/audius.js";
 const DB_NAME="maxgym-music",DB_VERSION=2;
 const $=id=>document.getElementById(id),audio=new Audio();
 audio.preload="metadata";audio.playsInline=true;
 let dbPromise=null,tracks=[],playlists=[],selectedPlaylist="all",currentId=null,currentUrl=null,shuffle=false,repeatMode="off",isSeeking=false,visibleLimit=50;
 let remoteMode=false,remoteTrack=null,remoteQueue=[],remoteIndex=-1,remoteStreamFallback=false;
-let audiusResults=[],audiusOffset=0,audiusQuery="",audiusTrendingLoaded=false;
+let audiusResults=[],audiusOffset=0,audiusQuery="",audiusTrendingLoaded=false,audiusHasMore=false;
 audio.volume=Math.min(1,Math.max(0,Number(localStorage.getItem("maxgym_music_volume")??0.8)));
 function openMusicDB(){
  if(dbPromise)return dbPromise;
@@ -214,33 +214,34 @@ function renderAudiusResults(){
   if(track.permalinkUrl){const link=document.createElement("a");link.className="secondary audius-open";link.href=track.permalinkUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="↗";link.title="Auf Audius öffnen";link.setAttribute("aria-label","Auf Audius öffnen: "+track.title);actions.append(link)}
   row.append(art,info,actions);box.append(row);
  });
- $("audiusLoadMore").hidden=audiusResults.length===0||audiusResults.length%30!==0;
+ $("audiusLoadMore").hidden=!audiusHasMore;
 }
 async function loadAudiusSearch(query,append=false){
  const clean=String(query||"").trim();if(!clean)return;
- if(!append){audiusQuery=clean;audiusOffset=0;audiusResults=[]}
+ if(!append){audiusQuery=clean;audiusOffset=0;audiusResults=[];audiusHasMore=false}
  $("audiusStatus").textContent="Suche auf Audius läuft …";
  $("audiusSearchButton").disabled=true;
  try{
-  const found=await searchAudiusTracks(clean,{offset:append?audiusOffset:0,limit:30});
-  audiusResults=append?audiusResults.concat(found):found;audiusOffset=audiusResults.length;
+  const result=await searchAudiusTracks(clean,{offset:append?audiusOffset:0,limit:30});
+  audiusResults=append?audiusResults.concat(result.tracks):result.tracks;audiusOffset=(append?audiusOffset:0)+30;audiusHasMore=result.hasMore;
   renderAudiusResults();
-  $("audiusStatus").textContent=audiusResults.length+" abspielbare Treffer auf Audius. Die Auswahl kann vom Spotify-Katalog abweichen.";
+  $("audiusStatus").textContent=audiusResults.length+" abspielbare Treffer geladen. Der Audius-Katalog ist nicht identisch mit Spotify.";
  }catch(error){if(!append)audiusResults=[];renderAudiusResults();$("audiusStatus").textContent=error.message||"Audius-Suche fehlgeschlagen."}
  finally{$("audiusSearchButton").disabled=false}
 }
 async function loadAudiusTrending(append=false){
- if(!append){audiusOffset=0;audiusResults=[]}
+ if(!append){audiusOffset=0;audiusResults=[];audiusHasMore=false}
  $("audiusStatus").textContent="Beliebte Audius-Tracks werden geladen …";
  try{
-  const found=await getTrendingAudiusTracks({offset:append?audiusOffset:0,limit:30,time:"week"});
-  audiusResults=append?audiusResults.concat(found):found;audiusOffset=audiusResults.length;audiusTrendingLoaded=true;
-  renderAudiusResults();$("audiusStatus").textContent=audiusResults.length+" beliebte Tracks der letzten Woche.";
+  const result=await getTrendingAudiusTracks({offset:append?audiusOffset:0,limit:30,time:"week"});
+  audiusResults=append?audiusResults.concat(result.tracks):result.tracks;audiusOffset=(append?audiusOffset:0)+30;audiusHasMore=result.hasMore;audiusTrendingLoaded=true;
+  renderAudiusResults();$("audiusStatus").textContent=audiusResults.length+" beliebte Tracks der letzten Woche geladen.";
  }catch(error){$("audiusStatus").textContent=error.message||"Audius-Trends konnten nicht geladen werden."}
 }
 function bindEvents(){
  $("audiusSearchForm").addEventListener("submit",e=>{e.preventDefault();loadAudiusSearch($("audiusSearchInput").value)});
  $("audiusTrendingButton").addEventListener("click",()=>loadAudiusTrending());
+ $("audiusKeySaveButton").addEventListener("click",()=>{$("audiusStatus").textContent=saveAudiusApiKey($("audiusApiKey").value)?"Audius API-Key wurde nur in diesem Browser gespeichert.":"Der API-Key konnte in diesem Browser nicht gespeichert werden."; $("audiusApiKey").value="";});
  $("audiusLoadMore").addEventListener("click",()=>audiusQuery?loadAudiusSearch(audiusQuery,true):loadAudiusTrending(true));
  $("musicImportButton").addEventListener("click",()=>$("musicImport").click());$("musicImport").addEventListener("change",e=>importFiles(e.target.files||[]));
  $("musicPlaylistSelect").addEventListener("change",e=>{selectedPlaylist=e.target.value;renderTracks()});
