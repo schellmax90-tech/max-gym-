@@ -26,7 +26,7 @@ export function createHealthDashboard(root) {
       <div class="health-intro-copy">
         <span class="health-eyebrow">SAMSUNG HEALTH · GALAXY FIT3</span>
         <h3>Deine Gesundheitsdaten</h3>
-        <p class="note">Deine Fit3 synchronisiert mit Samsung Health. Max GYM liest freigegebene Werte über Health Connect.</p>
+        <p class="note">Deine Fit3 synchronisiert mit Samsung Health. Trainify liest freigegebene Werte über Health Connect.</p>
       </div>
       <div class="health-actions">
         <button class="primary" type="button" data-health-action="connect">Health Connect verbinden</button>
@@ -68,7 +68,7 @@ export function createHealthDashboard(root) {
     <div class="panel health-privacy">
       <strong>Datenschutz & Aktualität</strong>
       <p class="note" id="healthLastUpdated">Es wurden noch keine Gesundheitsdaten abgerufen.</p>
-      <p class="note">Max GYM fordert nur Leserechte an. Die Werte werden auf diesem Gerät verarbeitet und nicht an einen Max-GYM-Server gesendet. Health-Connect-Daten können zeitverzögert eintreffen und sind nicht automatisch Live-Messwerte.</p>
+      <p class="note">Trainify fordert nur Leserechte an. Die Werte werden auf diesem Gerät verarbeitet und nicht an einen Trainify-Server gesendet. Health-Connect-Daten können zeitverzögert eintreffen und sind nicht automatisch Live-Messwerte.</p>
       <button class="secondary" type="button" data-health-action="samsung">Samsung Health öffnen</button>
     </div>
   `;
@@ -146,7 +146,7 @@ export function createHealthDashboard(root) {
     const action = button.dataset.healthAction;
     const bridge = window.MaxGymAndroid;
     if (!bridge) {
-      onStatus({ kind:"unavailable", message:"Die Gesundheitsdaten können nur in der Android-App von Max GYM gelesen werden. Im normalen Browser bleibt die restliche App nutzbar." });
+      onStatus({ kind:"unavailable", message:"Die Gesundheitsdaten können nur in der Android-App von Trainify gelesen werden. Im normalen Browser bleibt die restliche App nutzbar." });
       return;
     }
     if (action === "connect") bridge.connect();
@@ -158,7 +158,7 @@ export function createHealthDashboard(root) {
     render();
     window.MaxGymAndroid.refresh();
   } else {
-    status = { kind:"unavailable", message:"Die Gesundheitsintegration benötigt die Android-App von Max GYM. Die Browser-Version funktioniert weiterhin ohne Wearable-Verbindung." };
+    status = { kind:"unavailable", message:"Die Gesundheitsintegration benötigt die Android-App von Trainify. Die Browser-Version funktioniert weiterhin ohne Wearable-Verbindung." };
     render();
   }
   return {
