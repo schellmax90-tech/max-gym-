@@ -34,3 +34,5 @@ Samsung Health Data SDK is the next optional investigation. Samsung's read-only 
 ## Local build limitation
 
 This repository's current CI is web-only. The Android app must still be built and tested in Android Studio on the Galaxy A34. A successful web CI run does not mean the native app has been compiled or the Fit3 has been verified.
+
+A successful GitHub Actions Android build publishes a temporary `max-gym-android-debug-apk` artifact for 7 days. This is a debug build for personal device testing, not a Play Store release.
