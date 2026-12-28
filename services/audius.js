@@ -1,6 +1,10 @@
 const API_BASES=["https://api.audius.co/v1","https://discoveryprovider.audius.co/v1"];
 const API_KEY_KEY="maxgym_audius_api_key";
 
+export function saveAudiusApiKey(value){
+ try{const key=String(value||"").trim();if(key)localStorage.setItem(API_KEY_KEY,key);else localStorage.removeItem(API_KEY_KEY);return true}catch{return false}
+}
+
 function apiHeaders(){
  const headers={Accept:"application/json"};
  try{const key=localStorage.getItem(API_KEY_KEY);if(key)headers["x-api-key"]=key}catch{}
@@ -13,7 +17,7 @@ async function request(path){
   try{
    const response=await fetch(base+path,{headers:apiHeaders(),credentials:"omit"});
    if(!response.ok){
-    const message=response.status===429?"Audius begrenzt gerade die Suchanfragen. Bitte warte kurz.":"Audius antwortet mit HTTP "+response.status+".";
+    const message=response.status===429?"Audius begrenzt gerade die Suchanfragen. Bitte warte kurz.":(response.status===401||response.status===403?"Audius verlangt einen gültigen API-Key. Du kannst kostenlos einen erstellen und lokal speichern.":"Audius antwortet mit HTTP "+response.status+".");
     lastError=new Error(message);
     if(response.status===429)break;
     continue;
@@ -49,13 +53,17 @@ export function normalizeAudiusTrack(raw){
 function normalizeList(data){return (Array.isArray(data)?data:[]).map(normalizeAudiusTrack).filter(Boolean)}
 
 export async function searchAudiusTracks(query,{offset=0,limit=30,sortMethod="relevant"}={}){
- const params=new URLSearchParams({query:String(query||"").trim(),offset:String(Math.max(0,offset)),limit:String(Math.min(50,Math.max(1,limit))),sort_method:sortMethod});
- return normalizeList(await request("/tracks/search?"+params.toString()));
+ const safeLimit=Math.min(50,Math.max(1,Number(limit)||30));
+ const params=new URLSearchParams({query:String(query||"").trim(),offset:String(Math.max(0,offset)),limit:String(safeLimit),sort_method:sortMethod});
+ const data=await request("/tracks/search?"+params.toString());
+ return {tracks:normalizeList(data),hasMore:Array.isArray(data)&&data.length>=safeLimit};
 }
 
 export async function getTrendingAudiusTracks({offset=0,limit=30,time="week"}={}){
- const params=new URLSearchParams({offset:String(Math.max(0,offset)),limit:String(Math.min(50,Math.max(1,limit))),time});
- return normalizeList(await request("/tracks/trending?"+params.toString()));
+ const safeLimit=Math.min(50,Math.max(1,Number(limit)||30));
+ const params=new URLSearchParams({offset:String(Math.max(0,offset)),limit:String(safeLimit),time});
+ const data=await request("/tracks/trending?"+params.toString());
+ return {tracks:normalizeList(data),hasMore:Array.isArray(data)&&data.length>=safeLimit};
 }
 
 export function getAudiusStreamUrl(trackId,providerIndex=0){
