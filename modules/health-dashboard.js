@@ -15,7 +15,7 @@ const ageLabel = value => {
   if (hours < 24) return "vor " + hours + " Std.";
   return "vor " + Math.floor(hours / 24) + " Tagen";
 };
-const number = value => Number.isFinite(Number(value)) ? Math.round(Number(value)).toLocaleString("de-DE") : "–";
+const number = value => value == null || value === "" ? "–" : Number.isFinite(Number(value)) ? Math.round(Number(value)).toLocaleString("de-DE") : "–";
 
 export function createHealthDashboard(root) {
   if (!root) return { refresh(){}, connect(){} };

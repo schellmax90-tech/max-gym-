@@ -103,7 +103,7 @@ class HealthConnectRepository(
         } else emptyList()
 
         val sampleArray = JSONArray()
-        samples.forEach { sampleArray.put(sample) }
+        samples.forEach { sampleArray.put(it) }
 
         return JSONObject()
             .put("heartRateBpm", latest?.optLong("bpm") ?: JSONObject.NULL)
