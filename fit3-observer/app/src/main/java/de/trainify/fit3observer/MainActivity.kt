@@ -35,10 +35,10 @@ import java.util.UUID
 /**
  * Passive Fit3 BLE observer.
  *
- * It never writes SAP application commands. It only enables standard GATT
- * notifications on the known SAP notification and standard Heart Rate
- * Measurement characteristics. Enabling notifications requires the normal
- * CCCD descriptor write; no command is sent to the watch's SAP write endpoint.
+ * It never writes SAP application commands or custom characteristic commands. It only enables
+ * standard GATT notifications on the known SAP, FCDC, and Heart Rate characteristics.
+ * Enabling notifications requires the normal CCCD descriptor write; no application command
+ * is sent to the watch.
  */
 class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -58,6 +58,8 @@ class MainActivity : Activity() {
 
     private val sapService = UUID.fromString("00001a1a-0000-1000-8000-00805f9b34fb")
     private val sapNotify = UUID.fromString("797ae4e9-2e58-4fe8-b48d-b5c79599fb9b")
+    private val fcdcService = UUID.fromString("0000fcdc-0000-1000-8000-00805f9b34fb")
+    private val fcdcNotify = UUID.fromString("c5fa31be-f597-4d9e-a8e0-0e4342c25188")
     private val heartRateService = UUID.fromString("0000180d-0000-1000-8000-00805f9b34fb")
     private val heartRateMeasurement = UUID.fromString("00002a37-0000-1000-8000-00805f9b34fb")
     private val cccd = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
@@ -67,7 +69,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         buildUi()
-        appendLog("Observer bereit. Keine Netzwerkverbindung und keine SAP-Kommandos.")
+        appendLog("Observer bereit. Keine Netzwerkverbindung, keine SAP-Kommandos, FCDC nur Notify.")
         updateStatus("Bluetooth-Berechtigung anfordern und Fit3 suchen.")
     }
 
@@ -343,6 +345,7 @@ class MainActivity : Activity() {
                 }
                 val targets = listOf(
                     sapService to sapNotify,
+                    fcdcService to fcdcNotify,
                     heartRateService to heartRateMeasurement
                 )
                 subscriptionQueue.clear()
@@ -429,6 +432,7 @@ class MainActivity : Activity() {
         val hex = bytes.joinToString(" ") { "%02X".format(it) }
         val label = when (characteristic.uuid) {
             sapNotify -> "SAP_NOTIFY"
+            fcdcNotify -> "FCDC_NOTIFY"
             heartRateMeasurement -> "HEART_RATE"
             else -> "BLE_NOTIFY"
         }
