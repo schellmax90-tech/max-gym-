@@ -22,6 +22,14 @@ android {
         versionCode = 2
         versionName = "0.1.1"
     }
+    buildTypes {
+        getByName("debug") {
+            // Keep the existing com.maxgym.app installation and its local data intact.
+            // The test APK gets a separate package ID and can be installed side by side.
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+        }
+    }
     sourceSets.getByName("main").assets.srcDir(generatedWebAssets)
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
