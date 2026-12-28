@@ -8,7 +8,8 @@ import {loadCore,saveCore,loadNutrition,saveNutrition,listNutritionDates} from "
 import {searchFoods,lookupBarcode} from "./services/open-food-facts.js";
 import {startScanner} from "./services/barcode-scanner.js";
 
-const $=id=>document.getElementById(id),logic=window.MaxGymLogic;\nconst makeId=()=>globalThis.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(36).slice(2);
+const $=id=>document.getElementById(id),logic=window.MaxGymLogic;
+const makeId=()=>globalThis.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(36).slice(2);
 let state=loadCore(),selectedDate=new Date(),habitDate=new Date(),calendarDate=new Date();
 let nutritionDate=logic.dateKey(new Date()),nutrition=normalizeDay(await loadNutrition(nutritionDate));
 let timer=createTimer(state.timer);
