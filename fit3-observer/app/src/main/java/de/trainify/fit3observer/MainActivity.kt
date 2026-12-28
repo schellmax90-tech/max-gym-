@@ -33,12 +33,11 @@ import java.util.Locale
 import java.util.UUID
 
 /**
- * Passive Fit3 BLE observer.
+ * Fit3 BLE observer with one narrowly scoped SAP capability-handshake response.
  *
- * It never writes SAP application commands or custom characteristic commands. It only enables
- * standard GATT notifications on the known SAP, FCDC, and Heart Rate characteristics.
- * Enabling notifications requires the normal CCCD descriptor write; no application command
- * is sent to the watch.
+ * The app enables notifications on the known SAP, FCDC, and Heart Rate characteristics.
+ * It responds only to the exact, recognized 105-byte SAP capability request, at most once
+ * per connection. It does not send setup, health, workout, FCDC, or other SAP commands.
  */
 class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -54,12 +53,14 @@ class MainActivity : Activity() {
     private var channelMode = ChannelMode.BOTH
     private var gatt: BluetoothGatt? = null
     private var scanning = false
+    private var sapHandshakeResponseAttempted = false
 
     private val bluetoothAdapter: BluetoothAdapter?
         get() = (getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
 
     private val sapService = UUID.fromString("00001a1a-0000-1000-8000-00805f9b34fb")
     private val sapNotify = UUID.fromString("797ae4e9-2e58-4fe8-b48d-b5c79599fb9b")
+    private val sapWrite = UUID.fromString("63e30bad-4206-4596-839f-e47cbf7a4b5d")
     private val fcdcService = UUID.fromString("0000fcdc-0000-1000-8000-00805f9b34fb")
     private val fcdcNotify = UUID.fromString("c5fa31be-f597-4d9e-a8e0-0e4342c25188")
     private val heartRateService = UUID.fromString("0000180d-0000-1000-8000-00805f9b34fb")
@@ -71,7 +72,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         buildUi()
-        appendLog("Observer bereit. Keine Netzwerkverbindung, keine SAP-Kommandos, FCDC nur Notify.")
+        appendLog("Observer bereit. Lokal-only; genau eine erkannte SAP-Capability-Antwort pro Verbindung erlaubt.")
         updateStatus("Bluetooth-Berechtigung anfordern und Fit3 suchen.")
     }
 
@@ -324,6 +325,7 @@ class MainActivity : Activity() {
         updateStatus("Verbinde mit BLE-Gerät …")
         val targetName = try { device.name ?: "Unbenanntes BLE-Gerät" } catch (_: SecurityException) { "Name nicht lesbar" }
         val targetAddress = try { device.address } catch (_: SecurityException) { "Adresse nicht lesbar" }
+        sapHandshakeResponseAttempted = false
         appendLog("GATT_TARGET name=$targetName addr=…${targetAddress.takeLast(5)} profile=${channelMode.label}")
         appendLog("GATT-Verbindung wird aufgebaut.")
         try {
@@ -359,6 +361,7 @@ class MainActivity : Activity() {
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     updateStatus("BLE-Gerät getrennt.")
                     subscriptionQueue.clear()
+                    sapHandshakeResponseAttempted = false
                     if (g === gatt) {
                         try { g.close() } catch (_: Exception) { }
                         gatt = null
@@ -434,7 +437,7 @@ class MainActivity : Activity() {
 
         @Deprecated("Deprecated by Android")
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
-            recordNotification(characteristic, characteristic.value ?: byteArrayOf())
+            recordNotification(g, characteristic, characteristic.value ?: byteArrayOf())
         }
 
         override fun onCharacteristicChanged(
@@ -442,7 +445,24 @@ class MainActivity : Activity() {
             characteristic: BluetoothGattCharacteristic,
             value: ByteArray
         ) {
-            recordNotification(characteristic, value)
+            recordNotification(g, characteristic, value)
+        }
+
+        override fun onCharacteristicWrite(
+            g: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic,
+            status: Int
+        ) {
+            if (characteristic.uuid == sapWrite) {
+                mainHandler.post {
+                    appendLog("SAP_HANDSHAKE_WRITE status=$status (${if (status == BluetoothGatt.GATT_SUCCESS) "success" else "failed"})")
+                    if (status == BluetoothGatt.GATT_SUCCESS) {
+                        updateStatus("SAP-Capability-Handshake beantwortet. Weitere SAP-Daten werden nur mitgelesen.")
+                    } else {
+                        updateStatus("SAP-Handshake-Antwort fehlgeschlagen ($status). Keine Wiederholung in dieser Verbindung.")
+                    }
+                }
+            }
         }
     }
 
@@ -481,7 +501,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun recordNotification(characteristic: BluetoothGattCharacteristic, bytes: ByteArray) {
+    private fun recordNotification(
+        connection: BluetoothGatt,
+        characteristic: BluetoothGattCharacteristic,
+        bytes: ByteArray
+    ) {
         val hex = bytes.joinToString(" ") { "%02X".format(it) }
         val label = when (characteristic.uuid) {
             sapNotify -> "SAP_NOTIFY"
@@ -491,6 +515,74 @@ class MainActivity : Activity() {
         }
         mainHandler.post {
             appendLog("$label ${characteristic.uuid} bytes=${bytes.size} hex=$hex")
+            if (characteristic.uuid == sapNotify) {
+                maybeRespondToSapCapability(connection, bytes)
+            }
+        }
+    }
+
+    @Suppress("MissingPermission")
+    private fun maybeRespondToSapCapability(connection: BluetoothGatt, request: ByteArray) {
+        if (connection !== gatt || channelMode == ChannelMode.HEART_RATE_ONLY) return
+        if (sapHandshakeResponseAttempted) return
+
+        val headerMatches = request.size == 105 &&
+            (request[0].toInt() and 0xFF) == 104 &&
+            (request[1].toInt() and 0xFF) == 0x14
+        if (!headerMatches) {
+            appendLog("SAP_HANDSHAKE ignored: kein bekanntes 105-Byte-Capability-Paket.")
+            return
+        }
+
+        val signature = request.copyOfRange(7, 26).toString(Charsets.US_ASCII)
+        if (signature != "SAMSUNG_ACCESSARY__") {
+            appendLog("SAP_HANDSHAKE ignored: Capability-Signatur stimmt nicht.")
+            return
+        }
+
+        val characteristic = connection.getService(sapService)?.getCharacteristic(sapWrite)
+        if (characteristic == null) {
+            appendLog("SAP_HANDSHAKE abgebrochen: SAP-Schreib-Characteristic fehlt.")
+            return
+        }
+
+        val supportsWrite = (characteristic.properties and BluetoothGattCharacteristic.PROPERTY_WRITE) != 0
+        val supportsWriteWithoutResponse = (characteristic.properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0
+        val writeType = when {
+            supportsWrite -> BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+            supportsWriteWithoutResponse -> BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+            else -> {
+                appendLog("SAP_HANDSHAKE abgebrochen: Schreibrecht nicht vorhanden.")
+                return
+            }
+        }
+
+        // Fail closed: one attempt only, and only the documented 0x14 -> 0x15 reply.
+        sapHandshakeResponseAttempted = true
+        val response = request.copyOf().also { it[1] = 0x15.toByte() }
+        val mode = if (writeType == BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) "WITH_RESPONSE" else "WITHOUT_RESPONSE"
+        appendLog("SAP_HANDSHAKE_RESPONSE sending bytes=${response.size} mode=$mode changed_byte=1:14->15")
+
+        val accepted = if (Build.VERSION.SDK_INT >= 33) {
+            val result = connection.writeCharacteristic(characteristic, response, writeType)
+            if (result != BluetoothStatusCodes.SUCCESS) {
+                appendLog("SAP_HANDSHAKE_WRITE_REJECTED code=$result; keine Wiederholung.")
+                false
+            } else {
+                true
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            characteristic.writeType = writeType
+            @Suppress("DEPRECATION")
+            characteristic.value = response
+            @Suppress("DEPRECATION")
+            connection.writeCharacteristic(characteristic)
+        }
+
+        if (!accepted) {
+            appendLog("SAP_HANDSHAKE_WRITE_NOT_QUEUED; keine Wiederholung in dieser Verbindung.")
+            updateStatus("SAP-Handshake-Antwort konnte nicht gesendet werden.")
         }
     }
 
