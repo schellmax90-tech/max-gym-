@@ -1,0 +1,45 @@
+# Fit3 Observer (isolated Android prototype)
+
+A local-only, read-mostly BLE diagnostic app for investigating whether a Galaxy Fit3 exposes workout start/stop state through notifications.
+
+## Safety and scope
+
+- Separate Android project under `fit3-observer/`; it does not change Trainify's app module or production application ID.
+- No internet permission, analytics, backend, telemetry, firmware writes, or SAP application commands.
+- Scans nearby BLE devices and lets the tester select the Fit3.
+- Reads the GATT service/characteristic list.
+- Subscribes only to the known Fit3 SAP notification characteristic and the standard Heart Rate Measurement characteristic, when present.
+- Enabling a BLE notification requires a standard GATT CCCD descriptor write. This only enables notifications; the app never writes to the SAP command characteristic.
+- Raw notifications are shown locally with timestamps and can be copied to the clipboard. The app does not upload logs.
+
+## Build
+
+From this directory with JDK 17 and Android SDK 36 installed:
+
+```sh
+gradle --no-daemon assembleDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Device test sequence
+
+1. Keep Galaxy Wearable connected to the Fit3.
+2. Open Fit3 Observer and grant nearby-device permissions.
+3. Scan and connect to the Fit3. If several devices appear, select the one identified by its name and signal strength.
+4. Confirm whether the SAP notification characteristic and standard Heart Rate Measurement characteristic are present.
+5. Start a workout manually on the Fit3. Record whether SAP notifications appear and their timing.
+6. Stop the workout manually. Record whether a distinct state transition appears.
+7. Repeat with the Fit3's automatic workout detection (the band may wait several minutes before it starts a workout).
+8. Only after foreground observations, test with the phone screen locked and the app in the background. Android may restrict background BLE activity; this prototype does not yet claim reliable background capture.
+
+## Interpretation
+
+- Heart-rate notifications prove only that live HR is available; they do not prove workout start/stop access.
+- A SAP packet changing around a workout transition is a candidate signal, not proof until repeated across manual and automatic start/stop trials.
+- A successful event must be distinguishable from ordinary periodic heart-rate data and must repeat reliably.
+- No workout-state decoder is implemented yet. First capture evidence, then identify a stable message format and validate it.
+
+## Privacy
+
+Logs remain in app memory until the app is closed. Copying logs places them in the Android clipboard. Review and remove copied logs when no longer needed.
