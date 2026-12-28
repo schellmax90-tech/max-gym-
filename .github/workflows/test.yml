@@ -1,4 +1,4 @@
-name: Max GYM checks
+name: Trainify checks
 
 on: [push, pull_request]
 
