@@ -20,7 +20,7 @@ module.exports = defineConfig({
     },
     {
       name: "chromium-mobile",
-      use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" }
+      use: { ...devices["Pixel 7"], browserName: "chromium" }
     }
   ],
   webServer: {
