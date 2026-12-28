@@ -5,6 +5,7 @@ on:
     branches:
       - research/fit3-observer
       - research/fit3-observer-sap-handshake
+      - research/fit3-observer-workout-markers
     paths:
       - "fit3-observer/**"
       - ".github/workflows/fit3-observer.yml"
