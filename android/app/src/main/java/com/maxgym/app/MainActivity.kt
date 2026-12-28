@@ -89,13 +89,17 @@ class MainActivity : ComponentActivity() {
             return
         }
         lifecycleScope.launch {
-            val granted = client.permissionController.getGrantedPermissions()
-            val missing = requestedPermissions - granted
-            if (missing.isEmpty()) {
-                sendStatus("connected", "Health Connect ist verbunden.")
-                refreshHealthData()
-            } else {
-                permissionLauncher.launch(missing)
+            try {
+                val granted = client.permissionController.getGrantedPermissions()
+                val missing = requestedPermissions - granted
+                if (missing.isEmpty()) {
+                    sendStatus("connected", "Health Connect ist verbunden.")
+                    refreshHealthData()
+                } else {
+                    permissionLauncher.launch(missing)
+                }
+            } catch (error: Exception) {
+                sendStatus("error", "Health-Connect-Berechtigungen konnten nicht geöffnet werden: " + (error.message ?: "Unbekannter Fehler"))
             }
         }
     }
@@ -143,7 +147,7 @@ class MainActivity : ComponentActivity() {
 
     private inner class HealthBridge {
         @JavascriptInterface
-        fun isAvailable(): Boolean = true
+        fun isAvailable(): Boolean = getHealthClient() != null
 
         @JavascriptInterface
         fun connect() {
