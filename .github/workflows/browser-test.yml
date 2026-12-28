@@ -12,6 +12,10 @@ on:
       - feature/max-gym-foundation
   workflow_dispatch:
 
+concurrency:
+  group: max-gym-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
